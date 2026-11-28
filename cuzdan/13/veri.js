@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 11;
+const ARAYUZ_SURUM = 13;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -237,6 +237,27 @@ function aySonuTahmini(k, simdi) {
   const bekleyen = ayPlanlari(k, simdi).filter(x => x.durum !== "odendi" && x.p.t === "gider").reduce((t, x) => t + x.p.tutar, 0);
   return {tahmin: sabit + bekleyen + degisken / gun * n, degisken, sabit, bekleyen, gunluk: degisken / gun};
 }
+/**
+ * Bugün harcanabilir tutar (yalnızca içinde bulunulan ay). Toplam bütçe varsa ona, yoksa bu ayın gelirine göre:
+ * kalan = sınır − şimdiye kadarki gider − ödenmemiş sabit giderler; günlük = kalan / kalan gün (bugün dahil).
+ */
+function harcanabilir(k, simdi) {
+  simdi = simdi || Date.now();
+  if (ayAnahtar(simdi) !== k) return null;
+  const o = ayOzeti(k), butce = D.butceler._toplam > 0 ? D.butceler._toplam : 0, sinir = butce || o.gelir;
+  if (!(sinir > 0)) return null;
+  const bekleyen = ayPlanlari(k, simdi).filter(x => x.durum !== "odendi" && x.p.t === "gider").reduce((t, x) => t + x.p.tutar, 0);
+  const kalanGun = aydakiGun(k) - new Date(simdi).getDate() + 1, kalan = sinir - o.gider - bekleyen;
+  return {kalan, kalanGun, gunluk: kalan / kalanGun, bekleyen, kaynak: butce ? "butce" : "gelir"};
+}
+
+/** Kredi kartının gelecek aylara düşen taksitleri: [{ay, tutar, adet}] */
+function gelecekTaksitler(hesapId, simdi) {
+  const buAy = ayAnahtar(simdi || Date.now()), m = {};
+  for (const i of D.islemler) { if (i.hesap !== hesapId || i.t !== "gider" || !i.taksit || !tlMi(i)) continue; const a = ayAnahtar(i.zaman); if (a <= buAy) continue; const o = m[a] || (m[a] = {ay: a, tutar: 0, adet: 0}); o.tutar += i.tutar; o.adet++; }
+  return Object.values(m).sort((a, b) => a.ay < b.ay ? -1 : 1);
+}
+
 /** Geçmişten her ay tekrarlayan ödemeleri bulur (abonelik, fatura): son 4 ayın en az 3'ünde, benzer tutarda. */
 function tekrarlayanlar(simdi) {
   simdi = simdi || Date.now();
@@ -334,6 +355,23 @@ function smsHesabi(s) {
 }
 
 /** Java ayrıştırıcının verdiği kayıtları işlemlere çevirir. Döner: eklenen sayısı. */
+/**
+ * Otomatik okunan gider o ayın ödenmemiş bir sabit ödemesine denk geliyorsa (ad benzer, tutar %25 içinde)
+ * onun ödemesi sayılır: sabit ödeme "ödendi" olur, çift kayıt çıkmaz.
+ */
+function planEsle(i) {
+  const k = ayAnahtar(i.zaman), is = sade(i.isyeri || "");
+  if (is.length < 3 || /^bilinmeyen/.test(is)) return null;
+  for (const x of ayPlanlari(k, i.zaman)) {
+    const ad = sade(x.p.ad);
+    if (x.odeme || x.p.t !== "gider" || ad.length < 3 || !(is.includes(ad) || ad.includes(is))) continue;
+    if (Math.abs(i.tutar - x.p.tutar) > x.p.tutar * .25) continue;
+    i.planId = x.p.id; i.planAy = k; i.kat = x.p.kat; i.alt = x.p.alt || "";
+    return x.p;
+  }
+  return null;
+}
+
 function smsAktar(liste) {
   let n = 0;
   for (const s of liste) {
@@ -358,6 +396,7 @@ function smsAktar(liste) {
       const kural = D.kurallar[ia], es = SMS_KATEGORI[s.kategori] || ["diger", ""];
       D.islemler.push({...temel, id: kimlik(), t: "gider", tutar: s.tutar, hesap: h,
                        kat: kural ? kural.kat : es[0], alt: kural ? kural.alt : es[1]});
+      planEsle(D.islemler[D.islemler.length - 1]);
     }
     n++;
   }
