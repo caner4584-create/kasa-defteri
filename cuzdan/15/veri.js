@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 13;
+const ARAYUZ_SURUM = 15;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -356,6 +356,22 @@ function smsHesabi(s) {
 
 /** Java ayrıştırıcının verdiği kayıtları işlemlere çevirir. Döner: eklenen sayısı. */
 /**
+ * Dövizli harcamayı (USD/EUR/GBP abonelik vb.) Daha → Döviz kurları'ndaki kurla TL'ye çevirir ki toplamlara girsin.
+ * Asıl tutar i.doviz içinde saklanır. Kur tanımlı değilse işlem dövizli kalır (toplamlara girmez).
+ */
+function dovizCevir(i) {
+  const kur = i && i.pb && i.pb !== "TL" ? +((D.ayar.kur || {})[i.pb]) : 0;
+  if (!(kur > 0)) return false;
+  i.doviz = {tutar: i.tutar, pb: i.pb, kur};
+  i.tutar = Math.round(i.tutar * kur * 100) / 100; i.pb = "TL";
+  return true;
+}
+const dovizBekleyen = () => D.islemler.filter(i => !tlMi(i));
+
+/** EFT, havale, FAST gibi hesaplar arası para hareketi mi? Bunlar bilerek deftere yazılmaz: yalnızca kart harcaması ve nakit çekim okunur. */
+const transferMetni = g => /(^|[^a-z])(eft|havale|virman|iban)([^a-z]|$)|(^|[^a-z])fast (ile|islem|transfer|odeme)|para transfer|para gonder/.test(sade(g || ""));
+
+/**
  * Otomatik okunan gider o ayın ödenmemiş bir sabit ödemesine denk geliyorsa (ad benzer, tutar %25 içinde)
  * onun ödemesi sayılır: sabit ödeme "ödendi" olur, çift kayıt çıkmaz.
  */
@@ -377,6 +393,7 @@ function smsAktar(liste) {
   for (const s of liste) {
     if (!s || !s.anahtar || D.gorulen[s.anahtar]) continue;
     D.gorulen[s.anahtar] = 1;
+    if (transferMetni(s.govde)) continue;
     const h = smsHesabi(s), ia = isyeriAnahtar(s.isyeri);
     // Aynı harcama iki kanaldan gelebilir (SMS + banka uygulamasının bildirimi): aynı hesap, aynı tutar, 5 dakika içinde.
     // Çift yazılmaz; eldeki kayıtta yer adı yoksa yenisinden tamamlanır.
@@ -396,8 +413,9 @@ function smsAktar(liste) {
       const kural = D.kurallar[ia], es = SMS_KATEGORI[s.kategori] || ["diger", ""];
       D.islemler.push({...temel, id: kimlik(), t: "gider", tutar: s.tutar, hesap: h,
                        kat: kural ? kural.kat : es[0], alt: kural ? kural.alt : es[1]});
-      planEsle(D.islemler[D.islemler.length - 1]);
     }
+    dovizCevir(D.islemler[D.islemler.length - 1]);
+    if (s.tur !== "nakit" && !(s.tutar < 0)) planEsle(D.islemler[D.islemler.length - 1]);
     n++;
   }
   if (n) kaydet();
