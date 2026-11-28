@@ -10,37 +10,37 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 2;
+const ARAYUZ_SURUM = 4;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 const RENKLER = ["#3DD68C","#6CA8FF","#F5B14C","#FF6B6B","#B58CFF","#4FD1C5","#F78FB3","#C9A27E","#8BD450","#5BC0EB","#FF9F68","#A0A8B6"];
 
 const VARSAYILAN_KATEGORILER = [
-  {id:"market",ad:"Market",tur:"gider",ikon:"🛒",alt:["Gıda","Temizlik","Kişisel bakım","Manav / kasap"]},
-  {id:"yeme",ad:"Yeme-içme",tur:"gider",ikon:"🍽️",alt:["Restoran","Kafe","Paket servis"]},
-  {id:"arac",ad:"Araç",tur:"gider",ikon:"🚗",alt:["Akaryakıt","Bakım / onarım","Sigorta / kasko","MTV / muayene","Otopark / HGS"]},
-  {id:"ulasim",ad:"Ulaşım",tur:"gider",ikon:"🚌",alt:["Toplu taşıma","Taksi","Uçak / otobüs"]},
-  {id:"konut",ad:"Konut",tur:"gider",ikon:"🏠",alt:["Kira","Aidat","Tadilat","Mobilya / eşya"]},
-  {id:"fatura",ad:"Faturalar",tur:"gider",ikon:"💡",alt:["Elektrik","Su","Doğalgaz","İnternet","Telefon"]},
-  {id:"kredi",ad:"Kredi & borç",tur:"gider",ikon:"🏦",alt:["Konut kredisi","Taşıt kredisi","İhtiyaç kredisi","Kredi kartı borcu","Borç ödeme"]},
-  {id:"dijital",ad:"Dijital & abonelik",tur:"gider",ikon:"📱",alt:["Uygulama / oyun","Yayın (dizi, müzik)","Yazılım / bulut"]},
-  {id:"alisveris",ad:"Alışveriş",tur:"gider",ikon:"🛍️",alt:["Elektronik","Ev eşyası","İnternet alışverişi"]},
-  {id:"giyim",ad:"Giyim",tur:"gider",ikon:"👕",alt:["Kıyafet","Ayakkabı","Aksesuar"]},
-  {id:"saglik",ad:"Sağlık",tur:"gider",ikon:"🩺",alt:["Doktor / hastane","İlaç / eczane","Sigorta"]},
-  {id:"egitim",ad:"Eğitim",tur:"gider",ikon:"🎓",alt:["Okul","Kurs","Kitap / kırtasiye"]},
-  {id:"cocuk",ad:"Çocuk",tur:"gider",ikon:"🧒",alt:["Harçlık","Oyuncak","Okul gideri"]},
-  {id:"eglence",ad:"Eğlence",tur:"gider",ikon:"🎬",alt:["Sinema / etkinlik","Tatil","Hobi","Maç"]},
-  {id:"hediye",ad:"Hediye & bağış",tur:"gider",ikon:"🎁",alt:["Hediye","Bağış","Düğün / özel gün"]},
-  {id:"vergi",ad:"Vergi & resmî",tur:"gider",ikon:"🧾",alt:["Vergi","Harç","Ceza"]},
-  {id:"is",ad:"İş giderleri",tur:"gider",ikon:"💼",alt:["Mal alımı","Personel","Dükkân gideri"]},
-  {id:"diger",ad:"Diğer",tur:"gider",ikon:"•",alt:[]},
-  {id:"maas",ad:"Maaş",tur:"gelir",ikon:"💰",alt:[]},
-  {id:"isgelir",ad:"İşletme geliri",tur:"gelir",ikon:"🏪",alt:[]},
-  {id:"kiragelir",ad:"Kira geliri",tur:"gelir",ikon:"🔑",alt:[]},
-  {id:"yatirim",ad:"Yatırım",tur:"gelir",ikon:"📈",alt:["Faiz","Temettü","Alım satım"]},
-  {id:"iade",ad:"İade",tur:"gelir",ikon:"↩️",alt:[]},
-  {id:"digergelir",ad:"Diğer gelir",tur:"gelir",ikon:"•",alt:[]},
+  {id:"market",ad:"Market",tur:"gider",ikon:"i:sepet",renk:"#34C77B",alt:["Gıda","Temizlik","Kişisel bakım","Manav / kasap"]},
+  {id:"yeme",ad:"Yeme-içme",tur:"gider",ikon:"i:catal",renk:"#FF8A4C",alt:["Restoran","Kafe","Paket servis"]},
+  {id:"arac",ad:"Araç",tur:"gider",ikon:"i:araba",renk:"#5B8DEF",alt:["Akaryakıt","Bakım / onarım","Sigorta / kasko","MTV / muayene","Otopark / HGS"]},
+  {id:"ulasim",ad:"Ulaşım",tur:"gider",ikon:"i:otobus",renk:"#22B8C4",alt:["Toplu taşıma","Taksi","Uçak / otobüs"]},
+  {id:"konut",ad:"Konut",tur:"gider",ikon:"i:ev",renk:"#A07CF5",alt:["Kira","Aidat","Tadilat","Mobilya / eşya"]},
+  {id:"fatura",ad:"Faturalar",tur:"gider",ikon:"i:ampul",renk:"#F5A623",alt:["Elektrik","Su","Doğalgaz","İnternet","Telefon"]},
+  {id:"kredi",ad:"Kredi & borç",tur:"gider",ikon:"i:banka",renk:"#EF5B6B",alt:["Konut kredisi","Taşıt kredisi","İhtiyaç kredisi","Kredi kartı borcu","Borç ödeme"]},
+  {id:"dijital",ad:"Dijital & abonelik",tur:"gider",ikon:"i:telefon",renk:"#7C6CF2",alt:["Uygulama / oyun","Yayın (dizi, müzik)","Yazılım / bulut"]},
+  {id:"alisveris",ad:"Alışveriş",tur:"gider",ikon:"i:canta",renk:"#EC5C9A",alt:["Elektronik","Ev eşyası","İnternet alışverişi"]},
+  {id:"giyim",ad:"Giyim",tur:"gider",ikon:"i:tisort",renk:"#C76BE0",alt:["Kıyafet","Ayakkabı","Aksesuar"]},
+  {id:"saglik",ad:"Sağlık",tur:"gider",ikon:"i:saglik",renk:"#2FBFA5",alt:["Doktor / hastane","İlaç / eczane","Sigorta"]},
+  {id:"egitim",ad:"Eğitim",tur:"gider",ikon:"i:mezun",renk:"#3CA4E8",alt:["Okul","Kurs","Kitap / kırtasiye"]},
+  {id:"cocuk",ad:"Çocuk",tur:"gider",ikon:"i:cocuk",renk:"#F2743E",alt:["Harçlık","Oyuncak","Okul gideri"]},
+  {id:"eglence",ad:"Eğlence",tur:"gider",ikon:"i:film",renk:"#E0B341",alt:["Sinema / etkinlik","Tatil","Hobi","Maç"]},
+  {id:"hediye",ad:"Hediye & bağış",tur:"gider",ikon:"i:hediye",renk:"#B08968",alt:["Hediye","Bağış","Düğün / özel gün"]},
+  {id:"vergi",ad:"Vergi & resmî",tur:"gider",ikon:"i:fis",renk:"#8D99AE",alt:["Vergi","Harç","Ceza"]},
+  {id:"is",ad:"İş giderleri",tur:"gider",ikon:"i:evrak",renk:"#6C8EAD",alt:["Mal alımı","Personel","Dükkân gideri"]},
+  {id:"diger",ad:"Diğer",tur:"gider",ikon:"i:nokta",renk:"#9AA3B2",alt:[]},
+  {id:"maas",ad:"Maaş",tur:"gelir",ikon:"i:nakit",renk:"#34C77B",alt:[]},
+  {id:"isgelir",ad:"İşletme geliri",tur:"gelir",ikon:"i:dukkan",renk:"#2FBFA5",alt:[]},
+  {id:"kiragelir",ad:"Kira geliri",tur:"gelir",ikon:"i:anahtar",renk:"#F5A623",alt:[]},
+  {id:"yatirim",ad:"Yatırım",tur:"gelir",ikon:"i:artis",renk:"#5B8DEF",alt:["Faiz","Temettü","Alım satım"]},
+  {id:"iade",ad:"İade",tur:"gelir",ikon:"i:iade",renk:"#A07CF5",alt:[]},
+  {id:"digergelir",ad:"Diğer gelir",tur:"gelir",ikon:"i:nokta",renk:"#9AA3B2",alt:[]},
 ];
 
 // SMS ayrıştırıcının (Java) kategori adları -> buradaki kategori + alt kategori
@@ -72,6 +72,19 @@ function yukle() {
   try { ham = Y.yukle() || ""; } catch (e) {}
   try { D = ham ? JSON.parse(ham) : yeniDurum(); } catch (e) { D = yeniDurum(); D._bozuk = true; }
   for (const [k, v] of Object.entries(yeniDurum())) if (D[k] === undefined) D[k] = v;
+  tasarimGocu();
+}
+
+// Arayüz 3: emoji yerine çizgi simgeler ve kategori renkleri. Kullanıcının kendi seçtiği emojiye dokunulmaz.
+const ESKI_IKONLAR = {"market": "🛒", "yeme": "🍽️", "arac": "🚗", "ulasim": "🚌", "konut": "🏠", "fatura": "💡", "kredi": "🏦", "dijital": "📱", "alisveris": "🛍️", "giyim": "👕", "saglik": "🩺", "egitim": "🎓", "cocuk": "🧒", "eglence": "🎬", "hediye": "🎁", "vergi": "🧾", "is": "💼", "diger": "•", "maas": "💰", "isgelir": "🏪", "kiragelir": "🔑", "yatirim": "📈", "iade": "↩️", "digergelir": "•"};
+function tasarimGocu() {
+  if ((D.ayar.tasarim || 0) >= 3) return;
+  D.kategoriler.forEach((k, j) => {
+    const v = VARSAYILAN_KATEGORILER.find(x => x.id === k.id);
+    if (v && k.ikon === ESKI_IKONLAR[k.id]) k.ikon = v.ikon;
+    if (!k.renk) k.renk = v ? v.renk : KAT_RENKLERI[j % KAT_RENKLERI.length];
+  });
+  D.ayar.tasarim = 3;
 }
 
 function kaydet() {
@@ -105,8 +118,9 @@ function sayi(s) {                // "1.234,56" · "1234.56" · "1.500" -> sayı
 }
 const kat = id => D.kategoriler.find(k => k.id === id) || {id, ad: "Silinmiş kategori", ikon: "•", tur: "gider", alt: []};
 const hesap = id => D.hesaplar.find(h => h.id === id) || {id, ad: "Silinmiş hesap", tur: "nakit", bas: 0};
-const katRenk = id => RENKLER[Math.max(0, D.kategoriler.filter(k => k.tur === kat(id).tur).findIndex(k => k.id === id)) % RENKLER.length];
-const HESAP_IKON = {nakit: "💵", banka: "🏛️", kart: "💳", dijital: "📲"};
+const katRenk = id => kat(id).renk || RENKLER[Math.max(0, D.kategoriler.filter(k => k.tur === kat(id).tur).findIndex(k => k.id === id)) % RENKLER.length];
+const HESAP_IKON = {nakit: "nakit", banka: "banka", kart: "kart", dijital: "telefon"};
+const HESAP_RENK = {nakit: "#34C77B", banka: "#5B8DEF", kart: "#EF5B6B", dijital: "#A07CF5"};
 const HESAP_TUR_AD = {nakit: "Nakit", banka: "Banka hesabı (havale / EFT)", kart: "Kredi kartı", dijital: "Dijital cüzdan / mobil ödeme"};
 
 // ---- işlemler ----
