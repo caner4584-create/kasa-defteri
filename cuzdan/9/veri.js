@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 7;
+const ARAYUZ_SURUM = 9;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -237,6 +237,73 @@ function aySonuTahmini(k, simdi) {
   const bekleyen = ayPlanlari(k, simdi).filter(x => x.durum !== "odendi" && x.p.t === "gider").reduce((t, x) => t + x.p.tutar, 0);
   return {tahmin: sabit + bekleyen + degisken / gun * n, degisken, sabit, bekleyen, gunluk: degisken / gun};
 }
+/** Geçmişten her ay tekrarlayan ödemeleri bulur (abonelik, fatura): son 4 ayın en az 3'ünde, benzer tutarda. */
+function tekrarlayanlar(simdi) {
+  simdi = simdi || Date.now();
+  const buAy = ayAnahtar(simdi), aylar = [0, 1, 2, 3].map(j => ayKaydir(buAy, -j)), m = {};
+  for (const i of D.islemler) {
+    if (i.t !== "gider" || !tlMi(i) || i.planId || i.grup || i.zaman > simdi) continue;
+    const a = ayAnahtar(i.zaman); if (!aylar.includes(a)) continue;
+    const ad = (i.isyeri || i.not || "").trim(), an = sade(ad); if (an.length < 3) continue;
+    const o = m[an] || (m[an] = {anahtar: an, ad, aylar: {}, l: []});
+    o.aylar[a] = (o.aylar[a] || 0) + 1; o.l.push(i);
+  }
+  const planAdlari = D.planlar.map(p => sade(p.ad)), gizli = D.ayar.tekrarGizle || {};
+  return Object.values(m).filter(o => {
+    const n = Object.keys(o.aylar).length, t = o.l.map(i => i.tutar);
+    return n >= 3 && o.l.length <= n + 1 && Math.max(...t) / Math.min(...t) <= 1.4 && !gizli[o.anahtar] && !planAdlari.some(p => p.includes(o.anahtar) || o.anahtar.includes(p));
+  }).map(o => { const son = o.l.sort((a, b) => b.zaman - a.zaman)[0], gunler = o.l.map(i => new Date(i.zaman).getDate()).sort((a, b) => a - b);
+    return {anahtar: o.anahtar, ad: o.ad, tutar: son.tutar, gun: gunler[Math.floor(gunler.length / 2)], kat: son.kat, alt: son.alt || "", hesap: son.hesap, ay: Object.keys(o.aylar).length};
+  }).sort((a, b) => b.tutar - a.tutar);
+}
+
+/** Son n ayın ay sonu toplam varlığı (bugünkü bakiyeden geriye doğru). */
+function varlikSerisi(n, simdi) {
+  simdi = simdi || Date.now();
+  const buAy = ayAnahtar(simdi), bugun = toplamVarlik(), r = [];
+  const sayilan = D.islemler.filter(i => tlMi(i) && i.t !== "transfer" && (i.zaman <= simdi + 60000 || hesap(i.hesap).tur === "kart"));
+  for (let j = n - 1; j >= 0; j--) {
+    const a = ayKaydir(buAy, -j), son = j === 0 ? Infinity : new Date(+a.slice(0, 4), +a.slice(5), 1).getTime() - 1;
+    let v = bugun; for (const i of sayilan) if (i.zaman > son) v -= i.t === "gelir" ? i.tutar : -i.tutar;
+    r.push({ay: a, deger: v});
+  }
+  return r;
+}
+
+/** Özet ekranındaki tespitler: [{ikon, renk, metin, eylem, veri}] */
+function icgoruler(k, simdi) {
+  simdi = simdi || Date.now();
+  const r = [], buAy = ayAnahtar(simdi), guncel = k === buAy, gun = guncel ? new Date(simdi).getDate() : 31;
+  const il = ayIslemleri(k), onceki = ayIslemleri(ayKaydir(k, -1)), o = ayOzeti(k);
+  const top = l => { const m = {}; for (const i of l) if (i.t === "gider" && tlMi(i) && new Date(i.zaman).getDate() <= gun) m[i.kat] = (m[i.kat] || 0) + i.tutar; return m; };
+  const b = top(il), g = top(onceki);
+  for (const x of butceDurumu(k)) if (x.oran >= .8) r.push({ikon: "hedef", renk: x.oran >= 1 ? "#EF5B6B" : "#F5A623", eylem: "butceler",
+    metin: `<b>${x.id === "_toplam" ? "Toplam" : kat(x.id).ad}</b> bütçesi${x.oran >= 1 ? " " + kisa(x.harcanan - x.limit) + " aşıldı" : "nin %" + Math.round(x.oran * 100) + "'i doldu"}.`});
+  if (guncel) for (const x of ayPlanlari(k, simdi)) if (x.durum !== "odendi" && x.p.t === "gider" && x.kalanGun <= 3) r.push({ikon: "takvim", renk: x.kalanGun < 0 ? "#EF5B6B" : "#5B8DEF", eylem: "sekme", veri: "planli",
+    metin: `<b>${x.p.ad}</b> (${kisa(x.p.tutar)}) ${x.kalanGun < 0 ? -x.kalanGun + " gün gecikti" : x.kalanGun === 0 ? "bugün ödenecek" : x.kalanGun + " gün sonra"}.`});
+  const artis = Object.keys(b).map(id => ({id, bu: b[id], on: g[id] || 0})).filter(x => x.on > 0 && x.bu - x.on >= 300 && x.bu / x.on >= 1.25).sort((x, y) => (y.bu - y.on) - (x.bu - x.on))[0];
+  if (artis) r.push({ikon: "artis", renk: "#EF5B6B", eylem: "katdetay", veri: artis.id, metin: `<b>${kat(artis.id).ad}</b> harcaman geçen ayın aynı dönemine göre %${Math.round((artis.bu / artis.on - 1) * 100)} arttı (${kisa(artis.on)} → ${kisa(artis.bu)}).`});
+  const azalis = Object.keys(g).map(id => ({id, bu: b[id] || 0, on: g[id]})).filter(x => x.on - x.bu >= 300 && x.bu / x.on <= .75 && x.bu > 0).sort((x, y) => (y.on - y.bu) - (x.on - x.bu))[0];
+  if (azalis) r.push({ikon: "asagi", renk: "#34C77B", eylem: "katdetay", veri: azalis.id, metin: `<b>${kat(azalis.id).ad}</b> harcaman geçen ayın aynı dönemine göre %${Math.round((1 - azalis.bu / azalis.on) * 100)} azaldı.`});
+  const th = guncel ? aySonuTahmini(k) : null, gecen = ayOzeti(ayKaydir(k, -1)).gider;
+  if (th && gecen > 0 && Math.abs(th.tahmin / gecen - 1) >= .1) r.push({ikon: "grafik", renk: th.tahmin > gecen ? "#F5A623" : "#34C77B", eylem: "sekme", veri: "analiz",
+    metin: `Bu hızla ay sonu giderin <b>${kisa(th.tahmin)}</b> olur; geçen aydan %${Math.round(Math.abs(th.tahmin / gecen - 1) * 100)} ${th.tahmin > gecen ? "fazla" : "az"}.`});
+  if (o.gelir > 0 && !guncel) r.push({ikon: "para", renk: o.net >= 0 ? "#34C77B" : "#EF5B6B", eylem: "sekme", veri: "analiz", metin: o.net >= 0 ? `Gelirinin <b>%${Math.round(o.net / o.gelir * 100)}</b>'ini biriktirdin (${kisa(o.net)}).` : `Gelirinden <b>${kisa(-o.net)}</b> fazla harcadın.`});
+  if (guncel) { const t = tekrarlayanlar(simdi)[0]; if (t) r.push({ikon: "yenile", renk: "#A07CF5", eylem: "sekme", veri: "planli", metin: `<b>${t.ad}</b> her ay tekrarlıyor (≈${kisa(t.tutar)}). Sabit ödemelere ekleyebilirsin.`}); }
+  return r.slice(0, 5);
+}
+
+/** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
+function butceOnerisi(simdi) {
+  const buAy = ayAnahtar(simdi || Date.now()), top = {}, r = {}; let aySay = 0, genel = 0;
+  for (let j = 1; j <= 3; j++) { const d = kategoriDokumu(ayIslemleri(ayKaydir(buAy, -j)), "gider"); if (!d.length) continue; aySay++; for (const x of d) { top[x.id] = (top[x.id] || 0) + x.tutar; genel += x.tutar; } }
+  if (!aySay) return r;
+  const yuvarla = v => Math.ceil(v / 100) * 100;
+  for (const [id, t] of Object.entries(top)) if (t / aySay >= 100) r[id] = yuvarla(t / aySay);
+  r._toplam = yuvarla(genel / aySay);
+  return r;
+}
+
 function isyeriDokumu(islemler, adet) {
   const m = {};
   for (const i of islemler) {
@@ -273,7 +340,7 @@ function smsAktar(liste) {
     if (!s || !s.anahtar || D.gorulen[s.anahtar]) continue;
     D.gorulen[s.anahtar] = 1;
     const h = smsHesabi(s), ia = isyeriAnahtar(s.isyeri);
-    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL"};
+    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL", yeni: 1};
     if (s.tur === "nakit") {
       D.islemler.push({...temel, id: kimlik(), t: "transfer", tutar: Math.abs(s.tutar), hesap: h, hedef: "nakit", kat: "", alt: ""});
     } else if (s.tutar < 0) {
