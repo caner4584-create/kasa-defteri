@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 8;
+const ARAYUZ_SURUM = 10;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -293,6 +293,17 @@ function icgoruler(k, simdi) {
   return r.slice(0, 5);
 }
 
+/** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
+function butceOnerisi(simdi) {
+  const buAy = ayAnahtar(simdi || Date.now()), top = {}, r = {}; let aySay = 0, genel = 0;
+  for (let j = 1; j <= 3; j++) { const d = kategoriDokumu(ayIslemleri(ayKaydir(buAy, -j)), "gider"); if (!d.length) continue; aySay++; for (const x of d) { top[x.id] = (top[x.id] || 0) + x.tutar; genel += x.tutar; } }
+  if (!aySay) return r;
+  const yuvarla = v => Math.ceil(v / 100) * 100;
+  for (const [id, t] of Object.entries(top)) if (t / aySay >= 100) r[id] = yuvarla(t / aySay);
+  r._toplam = yuvarla(genel / aySay);
+  return r;
+}
+
 function isyeriDokumu(islemler, adet) {
   const m = {};
   for (const i of islemler) {
@@ -329,7 +340,7 @@ function smsAktar(liste) {
     if (!s || !s.anahtar || D.gorulen[s.anahtar]) continue;
     D.gorulen[s.anahtar] = 1;
     const h = smsHesabi(s), ia = isyeriAnahtar(s.isyeri);
-    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL"};
+    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL", yeni: 1};
     if (s.tur === "nakit") {
       D.islemler.push({...temel, id: kimlik(), t: "transfer", tutar: Math.abs(s.tutar), hesap: h, hedef: "nakit", kat: "", alt: ""});
     } else if (s.tutar < 0) {
