@@ -116,4 +116,6 @@ function temaUygula() {
   k.setProperty("--vurgu-soluk", saydam(v, .14));
   k.setProperty("--golge", acikMi(t.zemin) ? "0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)" : "none");
   document.documentElement.dataset.acik = acikMi(t.zemin) ? "1" : "0";
+  const iz = t.zemin + t.kart;                           // telefonun üst ve alt çubukları da temaya uysun (köprü 3+)
+  if (temaUygula._son !== iz) { temaUygula._son = iz; yerel("temaRengi", t.zemin, t.kart, acikMi(t.zemin)); }
 }
