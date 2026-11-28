@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 9;
+const ARAYUZ_SURUM = 11;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -340,6 +340,15 @@ function smsAktar(liste) {
     if (!s || !s.anahtar || D.gorulen[s.anahtar]) continue;
     D.gorulen[s.anahtar] = 1;
     const h = smsHesabi(s), ia = isyeriAnahtar(s.isyeri);
+    // Aynı harcama iki kanaldan gelebilir (SMS + banka uygulamasının bildirimi): aynı hesap, aynı tutar, 5 dakika içinde.
+    // Çift yazılmaz; eldeki kayıtta yer adı yoksa yenisinden tamamlanır.
+    const bilinmiyor = x => !x || /^Bilinmeyen/.test(x);
+    const es = D.islemler.find(i => i.kaynak === "sms" && i.hesap === h && (i.pb || "TL") === (s.pb || "TL") && Math.abs(i.tutar - Math.abs(s.tutar)) < 0.005 && Math.abs(i.zaman - s.zaman) < 300000);
+    if (es) {
+      if (bilinmiyor(es.isyeri) && !bilinmiyor(s.isyeri)) { es.isyeri = s.isyeri; es.govde = s.govde;
+        if (es.yeni && es.t === "gider") { const kr = D.kurallar[ia], e2 = SMS_KATEGORI[s.kategori] || ["diger", ""]; es.kat = kr ? kr.kat : e2[0]; es.alt = kr ? kr.alt : e2[1]; } kaydet(); }
+      continue;
+    }
     const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL", yeni: 1};
     if (s.tur === "nakit") {
       D.islemler.push({...temel, id: kimlik(), t: "transfer", tutar: Math.abs(s.tutar), hesap: h, hedef: "nakit", kat: "", alt: ""});

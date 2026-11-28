@@ -364,7 +364,8 @@ function daha() {
     ${m("csv", "Excel'e aktar", ayAdi(S.ay) + " işlemleri, İndirilenler klasörüne", "indir", "#5FAD56")}
     ${m("yedek", "Yedek al", "Bütün veriler tek dosya olarak İndirilenler'e", "kayit", "#3CA4E8")}
     ${m("geriyukle", "Yedekten geri yükle", "Daha önce aldığın yedek dosyasını seç", "yenile", "#8D99AE")}</div>
-  <div class="not" style="text-align:center;margin-top:18px">Tatlı Cüzdan ${e(Y.surum())} · arayüz ${ARAYUZ_SURUM} · ${D.islemler.length} işlem<br>${e(yerel("guncellemeDurumu") || "")}</div>`;
+  <div class="not" style="text-align:center;margin-top:18px">Tatlı Cüzdan ${e(Y.surum())} · arayüz ${ARAYUZ_SURUM} · ${D.islemler.length} işlem<br><span id="gdurum">${e(yerel("guncellemeDurumu") || "")}</span></div>
+  ${typeof Y.guncellemeBak === "function" ? '<div class="dugmeler" style="justify-content:center"><button class="dugme kucuk" data-a="gbak">Güncellemeyi denetle</button></div>' : ""}`;
 }
 
 // ---------------------------------------------------------------- alt sayfa (form)
@@ -768,6 +769,7 @@ const EYLEM = {
   faltyeni: () => { formOku(); F.altGir = !F.altGir; islemFormuCiz(); const g = $("#f_yenialt"); if (g) g.focus(); },
   faltekle: () => { const v = $("#f_yenialt").value.trim(); formOku(); if (!v) return tost("Alt kategori adını yaz."); const k = kat(F.kat); if (!k.alt.includes(v)) { k.alt.push(v); kaydet(); } F.alt = v; F.altGir = false; islemFormuCiz(); },
   gorunumayar: () => gorunumSayfasi(),
+  gbak: () => { yerel("guncellemeBak"); tost("Denetleniyor…"); setTimeout(() => { const g = $("#gdurum"); if (g) { g.textContent = yerel("guncellemeDurumu") || ""; tost(g.textContent || "Sonuç alınamadı."); } }, 5000); },
   hesapdetay: d => hesapSayfasi(d.id),
   basladi: () => { D.ayar.basladi = true; kaydet(); ciz(); },
   onay: d => { const i = D.islemler.find(x => x.id === d.id); if (i) delete i.yeni; kaydet(); ciz(); },
