@@ -375,6 +375,7 @@ function daha() {
     <div class="not" style="padding:0 0 10px">Mesajlar'da SMS'e basılı tutup Paylaş → Tatlı Cüzdan da diyebilirsin. Veriler yalnızca bu telefonda durur; uygulama hiçbir veriyi dışarı göndermez.</div></div>
   <h2>Veri</h2><div class="kart liste">
     ${m("csv", "Excel'e aktar", ayAdi(S.ay) + " işlemleri, İndirilenler klasörüne", "indir", "#5FAD56")}
+    ${m("csvhepsi", "Tüm işlemleri Excel'e aktar", D.islemler.length + " işlem, bütün aylar tek dosyada", "indir", "#5FAD56")}
     ${m("yedek", "Yedek al", D.ayar.sonYedek ? "Son yedek: " + new Date(D.ayar.sonYedek).toLocaleDateString("tr-TR") : "Bütün veriler tek dosya olarak İndirilenler'e", "kayit", "#3CA4E8")}
     ${m("geriyukle", "Yedekten geri yükle", "Daha önce aldığın yedek dosyasını seç", "yenile", "#8D99AE")}</div>
   <div class="not" style="text-align:center;margin-top:18px">Tatlı Cüzdan ${e(Y.surum())} · arayüz ${ARAYUZ_SURUM} · ${D.islemler.length} işlem<br><span id="gdurum">${e(yerel("guncellemeDurumu") || "")}</span></div>
@@ -542,7 +543,7 @@ function hesapFormuCiz() {
 function kategorilerSayfasi() {
   F = {tip: "liste"}; _donus = null;
   const grup = t => D.kategoriler.filter(k => k.tur === t).map(k => `<div class="satir" data-a="katduzenle" data-id="${k.id}">${ki(k)}<div class="orta"><b>${e(k.ad)}</b><small>${k.alt.length ? e(k.alt.join(", ")) : "Alt kategori yok"}</small></div><div class="sag solgun">${svg("ileri")}</div></div>`).join("");
-  sayfaAc(baslik("Kategoriler") + `<div class="dugmeler" style="margin:0 0 6px"><button class="dugme ana" data-a="katyeni">${svg("arti")}Kategori ekle</button></div><h2>Gider</h2>${grup("gider")}<h2>Gelir</h2>${grup("gelir")}`);
+  sayfaAc(baslik("Kategoriler") + `<div class="dugmeler" style="margin:0 0 6px"><button class="dugme ana" data-a="katyeni">${svg("arti")}Kategori ekle</button>${Object.keys(D.kurallar).length ? `<button class="dugme" data-a="kurallar">Öğrenilen kurallar (${Object.keys(D.kurallar).length})</button>` : ""}</div><h2>Gider</h2>${grup("gider")}<h2>Gelir</h2>${grup("gelir")}`);
 }
 function kategoriFormu(k, tur) {
   F = k ? {tip: "kat", id: k.id, ad: k.ad, tur: k.tur, ikon: k.ikon, renk: katRenk(k.id), altlar: [...k.alt]}
@@ -574,6 +575,13 @@ function gorunumSayfasi() {
     <label>Vurgu rengi</label><div class="renksec" style="grid-template-columns:repeat(8,1fr)">${Object.entries(VURGULAR).map(([a, r]) => `<button data-a="vurgusec" data-v="${a}" style="--r:${r}" class="${vurgu === a ? "secili" : ""}">${vurgu === a ? svg("tamam") : ""}</button>`).join("")}</div>
     <div class="not">Kategorilerin kendi renkleri ve simgeleri Daha → Kategoriler'den değişir.</div>
     <div class="dugmeler"><button class="dugme ana" data-a="kapat" style="flex:1">Tamam</button></div>`);
+}
+/** Otomatik okunan harcamalarda "bu yer hep şu kategori" kuralları. */
+function kurallarSayfasi() {
+  F = {tip: "liste"};
+  const l = Object.entries(D.kurallar).filter(x => x[1]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  sayfaAc(baslik("Öğrenilen kurallar") + `<div class="not" style="margin:0 0 6px">Otomatik okunan bir harcamanın kategorisini değiştirdiğinde uygulama bunu hatırlar; o yerdeki sonraki harcamalar da aynı kategoriye yazılır. Yanlış öğrenileni buradan sil.</div>`
+    + (l.length ? l.map(([a, v]) => `<div class="satir">${ki(kat(v.kat))}<div class="orta"><b>${e(a)}</b><small>${e(kat(v.kat).ad + (v.alt ? " › " + v.alt : ""))}</small></div><button class="dugme kucuk tehlike" data-a="kuralsil" data-id="${e(a)}">Sil</button></div>`).join("") : bos("etiket", "Henüz kural yok.")));
 }
 function butcelerSayfasi() {
   F = {tip: "butce"};
@@ -628,9 +636,13 @@ function otomatikSayfasi() {
   const var_ = yerel("bildirimErisimiVar");
   if (var_ === undefined) return sayfaAc(baslik("Otomatik okuma") + `<div class="not" style="margin-top:0">Bu özellik için uygulamanın yeni sürümünü (1.3) kurman gerekiyor.</div>`);
   sayfaAc(baslik("Otomatik okuma") + (var_ ? `<div class="kart liste"><div class="satir">${mi("tamam", "#34C77B")}<div class="orta"><b>Açık</b><small>Harcamalar kendiliğinden ekleniyor</small></div></div></div>
-      <div class="not">Banka ya da Vodafone Pay'den bir harcama SMS'i veya bildirimi geldiğinde uygulama onu okur ve deftere ekler. Kişisel mesajların ve harcama olmayan bildirimlerin metni hiçbir yere yazılmaz; hiçbir şey telefondan dışarı çıkmaz.</div>
+      <div class="not">Banka ya da Vodafone Pay'den bir <b>kart harcaması</b> ya da <b>nakit çekim</b> SMS'i veya bildirimi geldiğinde uygulama onu okur ve deftere ekler. EFT, havale ve FAST gibi para transferleri bilerek eklenmez. Kişisel mesajların ve harcama olmayan bildirimlerin metni hiçbir yere yazılmaz; hiçbir şey telefondan dışarı çıkmaz.</div>
       <div class="not">Çalışmıyorsa: Ayarlar → Uygulamalar → Tatlı Cüzdan → <b>Otomatik başlatma</b>'yı aç ve pil tasarrufunu "Kısıtlama yok" yap.</div>
-      <div class="dugmeler"><button class="dugme" data-a="bildirimayar">Erişim ayarını aç</button></div>`
+      <div class="dugmeler"><button class="dugme" data-a="bildirimayar">Erişim ayarını aç</button></div>
+      ${(() => { let l = []; try { l = JSON.parse(yerel("okunamayanlar") || "[]").filter(x => !transferMetni(x.g)); } catch (x) {} if (yerel("okunamayanlar") === undefined) return "";
+        return `<h2>Okunamayan banka bildirimleri <span>${l.length}</span></h2>` + (l.length ? `<div class="not" style="margin-top:0">Bankadan geldiği belli, içinde tutar olan ama harcama olarak çözülemeyen bildirimler. Harcama olması gerekeni varsa bu ekranın görüntüsünü gönder; kalıbı eklenir. Şifre ve kod mesajları burada hiç tutulmaz.</div>`
+          + l.slice().reverse().map(x => `<div class="kart" style="margin-top:8px;padding:12px"><small class="solgun">${e(x.b || "")} · ${new Date(x.z).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</small><div style="font-size:13.5px;margin-top:4px">${e(x.g)}</div></div>`).join("")
+          + `<div class="dugmeler"><button class="dugme tehlike" data-a="okunamayansil">Listeyi temizle</button></div>` : `<div class="not" style="margin-top:0">Yok. Uygulamanın tanıyamadığı bir banka bildirimi gelirse burada görünür.</div>`); })()}`
     : `<div class="not" style="margin-top:0">Uygulama, gelen banka ve Vodafone Pay SMS'lerini <b>bildirimlerden</b> okuyup harcamayı kendiliğinden ekler. SMS izni gerekmez. Bunun için bir kez bildirim erişimi vermen gerekiyor:</div>
       <div class="kart liste" style="margin-top:10px">
         <div class="satir"><div class="ki kare" style="font-weight:700;font-size:14px">1</div><div class="orta"><b>"Erişim ayarını aç"a dokun</b><small style="white-space:normal">Listede Tatlı Cüzdan'ı bul ve aç.</small></div></div>
@@ -793,6 +805,10 @@ const EYLEM = {
   butceoner: () => { const o = butceOnerisi(); let n = 0; document.querySelectorAll("#sayfa input[data-b]").forEach(g => { if (!g.value.trim() && o[g.dataset.b]) { g.value = _kf.format(o[g.dataset.b]); n++; } });
     tost(n ? n + " boş alan son üç ayın ortalamasıyla dolduruldu. Değiştirip Kaydet'e dokun." : "Doldurulacak boş alan yok."); },
   katdetay: d => katSayfasi(d.id),
+  kurallar: () => kurallarSayfasi(),
+  kuralsil: d => { delete D.kurallar[d.id]; kaydet(); kurallarSayfasi(); },
+  csvhepsi: () => { if (!D.islemler.length) return tost("İşlem yok."); tost(Y.dosyaKaydet("TatliCuzdan_tum_islemler_" + tarihDeger(Date.now()) + ".csv", "text/csv", csv(D.islemler)) ? D.islemler.length + " işlem İndirilenler klasörüne kaydedildi." : "Dosya kaydedilemedi."); },
+  okunamayansil: () => { yerel("okunamayanSil"); otomatikSayfasi(); },
   fbolac: () => { formOku(); F.bol = !F.bol; islemFormuCiz(); if (F.bol) { $("#sayfa").scrollTop = 99999; $("#f_boltutar").focus(); } },
   fbol: () => { const ayri = sayi($("#f_boltutar").value), yk = $("#f_bolkat").value, i = F.asil; formOku(); const top = sayi(F.tutar);
     if (!(ayri > 0)) return tost("Ayrılacak tutarı yaz."); if (!(ayri < top)) return tost("Ayrılan kısım toplamdan küçük olmalı: " + para(top));
