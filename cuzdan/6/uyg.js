@@ -141,7 +141,8 @@ function ozet() {
   const butceler = butceDurumu(S.ay), son = [...il].sort((a, b) => b.zaman - a.zaman).slice(0, 6);
   const gecen = ayOzeti(ayKaydir(S.ay, -1)).gider, deg = gecen > 0 ? Math.round((o.gider / gecen - 1) * 100) : null;
   const bo = borcOzeti(), varlik = toplamVarlik(), ayKisa = AYLAR[+S.ay.slice(5) - 1];
-  return ust("Tatlı Cüzdan") + (D._bozuk ? '<div class="kart uyari" style="margin-bottom:10px">Kayıt dosyası okunamadı; boş başlatıldı. Yedeğin varsa Daha → Yedekten geri yükle.</div>' : "") + `
+  const apk = yerel("apkBekleyen");
+  return ust("Tatlı Cüzdan") + (apk ? `<div class="kart liste" style="margin-bottom:10px;border-color:var(--vurgu)"><div class="satir">${mi("indir", "#34C77B")}<div class="orta"><b>Yeni sürüm hazır${apk !== "yeni" ? " · " + e(apk) : ""}</b><small>İndirildi; kurmak için dokun</small></div><button class="dugme ana" data-a="apkkur">Kur</button></div></div>` : "") + (D._bozuk ? '<div class="kart uyari" style="margin-bottom:10px">Kayıt dosyası okunamadı; boş başlatıldı. Yedeğin varsa Daha → Yedekten geri yükle.</div>' : "") + `
   <div class="kahraman"><small>Toplam varlık</small><div class="buyuk">${varlik < 0 ? "−" : ""}${para(Math.abs(varlik))}</div>
     <div class="kh"><div><i>${svg("asagi")}</i><span><small>${ayKisa} geliri</small><b>${para(o.gelir)}</b></span></div>
       <div><i>${svg("yukari")}</i><span><small>${ayKisa} gideri</small><b>${para(o.gider)}</b></span></div></div></div>
@@ -315,6 +316,7 @@ function daha() {
   <h2>Banka ve Vodafone Pay SMS'leri</h2><div class="kart liste">
     ${sms ? (izin ? m("smstara", "SMS'leri şimdi tara", "Uygulama her açılışta kendisi de tarar", "mesaj", "#22B8C4")
                   : m("smsizin", "SMS okuma iznini ver", "Harcamalar SMS'ten kendiliğinden eklenir", "kilit", "#22B8C4")) : ""}
+    ${m("otomatik", "Otomatik okuma", yerel("bildirimErisimiVar") ? "Açık · harcamalar kendiliğinden ekleniyor" : "Kapalı · açmak için dokun", "simsek", "#F5A623")}
     ${m("pano", "Kopyalanan SMS'i ekle", "Banka SMS'ini kopyala, buraya dokun", "pano", "#22B8C4")}
     <div class="not" style="padding:0 0 10px">Mesajlar'da SMS'e basılı tutup Paylaş → Tatlı Cüzdan da diyebilirsin. Veriler yalnızca bu telefonda durur; uygulama hiçbir veriyi dışarı göndermez.</div></div>
   <h2>Veri</h2><div class="kart liste">
@@ -531,9 +533,34 @@ window.geri = () => {                       // Android geri tuşu: true = burada
   return false;
 };
 const yenidenAc = () => { S.guncelle = false; simdiKaydet(); if (typeof Y.yenidenYukle === "function") Y.yenidenYukle(); else location.reload(); };
+window.apkHazir = () => { if ($("#sayfa").hidden) ciz(); tost("Uygulamanın yeni sürümü indirildi. Özet ekranından kurabilirsin."); };
 window.arkaPlana = () => { S.arka = Date.now(); };
+function bildirimCek() {
+  let l = [];
+  try { l = JSON.parse(yerel("bildirimAl") || "[]"); } catch (x) {}
+  const n = l.length ? smsAktar(l) : 0;
+  if (n) { ciz(); tost(n + " harcama kendiliğinden eklendi."); }
+}
+function otomatikSayfasi() {
+  F = {tip: "liste"};
+  const var_ = yerel("bildirimErisimiVar");
+  if (var_ === undefined) return sayfaAc(baslik("Otomatik okuma") + `<div class="not" style="margin-top:0">Bu özellik için uygulamanın yeni sürümünü (1.3) kurman gerekiyor.</div>`);
+  sayfaAc(baslik("Otomatik okuma") + (var_ ? `<div class="kart liste"><div class="satir">${mi("tamam", "#34C77B")}<div class="orta"><b>Açık</b><small>Harcamalar kendiliğinden ekleniyor</small></div></div></div>
+      <div class="not">Banka ya da Vodafone Pay'den bir harcama SMS'i veya bildirimi geldiğinde uygulama onu okur ve deftere ekler. Kişisel mesajların ve harcama olmayan bildirimlerin metni hiçbir yere yazılmaz; hiçbir şey telefondan dışarı çıkmaz.</div>
+      <div class="not">Çalışmıyorsa: Ayarlar → Uygulamalar → Tatlı Cüzdan → <b>Otomatik başlatma</b>'yı aç ve pil tasarrufunu "Kısıtlama yok" yap.</div>
+      <div class="dugmeler"><button class="dugme" data-a="bildirimayar">Erişim ayarını aç</button></div>`
+    : `<div class="not" style="margin-top:0">Uygulama, gelen banka ve Vodafone Pay SMS'lerini <b>bildirimlerden</b> okuyup harcamayı kendiliğinden ekler. SMS izni gerekmez. Bunun için bir kez bildirim erişimi vermen gerekiyor:</div>
+      <div class="kart liste" style="margin-top:10px">
+        <div class="satir"><div class="ki kare" style="font-weight:700;font-size:14px">1</div><div class="orta"><b>"Erişim ayarını aç"a dokun</b><small style="white-space:normal">Listede Tatlı Cüzdan'ı bul ve aç.</small></div></div>
+        <div class="satir"><div class="ki kare" style="font-weight:700;font-size:14px">2</div><div class="orta"><b>Gri duruyorsa ya da "kısıtlanmış ayar" derse</b><small style="white-space:normal">"Uygulama bilgisini aç"a dokun → sağ üstteki ⋮ → "Kısıtlanmış ayarlara izin ver". Sonra 1. adımı tekrarla.</small></div></div>
+        <div class="satir"><div class="ki kare" style="font-weight:700;font-size:14px">3</div><div class="orta"><b>Buraya dön</b><small style="white-space:normal">Durum "Açık" olur.</small></div></div></div>
+      <div class="dugmeler"><button class="dugme ana" data-a="bildirimayar" style="flex:1">Erişim ayarını aç</button><button class="dugme" data-a="uygayar">Uygulama bilgisini aç</button></div>
+      <div class="not">Kişisel mesajların ve harcama olmayan bildirimlerin metni hiçbir yere yazılmaz; hiçbir şey telefondan dışarı çıkmaz.</div>`));
+}
 window.onePlana = () => {
   if (D.ayar.pin && S.arka && Date.now() - S.arka > 60000) kilitle();
+  bildirimCek();
+  if (F && F.tip === "liste" && $("#sayfa h3") && $("#sayfa h3").textContent.startsWith("Otomatik okuma")) otomatikSayfasi();
   if (Y.smsModu() && Y.smsIzinVar()) smsTara(true);
   if ($("#sayfa").hidden) ciz();
 };
@@ -676,6 +703,8 @@ const EYLEM = {
   faltyeni: () => { formOku(); F.altGir = !F.altGir; islemFormuCiz(); const g = $("#f_yenialt"); if (g) g.focus(); },
   faltekle: () => { const v = $("#f_yenialt").value.trim(); formOku(); if (!v) return tost("Alt kategori adını yaz."); const k = kat(F.kat); if (!k.alt.includes(v)) { k.alt.push(v); kaydet(); } F.alt = v; F.altGir = false; islemFormuCiz(); },
   gorunumayar: () => gorunumSayfasi(),
+  apkkur: () => { simdiKaydet(); if (!yerel("apkKur")) tost("Kurulum açılamadı. İndirilenler klasöründeki TatliCuzdan-guncelleme dosyasına dokun."); },
+  otomatik: () => otomatikSayfasi(), bildirimayar: () => yerel("bildirimAyarAc"), uygayar: () => yerel("uygulamaAyarAc"),
   temasec: d => { D.ayar.tema = d.t; kaydet(); ciz(); gorunumSayfasi(); },
   vurgusec: d => { D.ayar.vurgu = d.v; kaydet(); ciz(); gorunumSayfasi(); },
   katduzenle: d => kategoriFormu(D.kategoriler.find(k => k.id === d.id)),
@@ -722,6 +751,7 @@ document.addEventListener("change", ev => {
 
 yukle();
 ciz();
+bildirimCek();
 if (D.ayar.pin) kilitle();
 if (Y.smsModu() && Y.smsIzinVar()) smsTara(true);
 try { Y.widget(JSON.stringify(widgetOzeti())); } catch (x) {}
