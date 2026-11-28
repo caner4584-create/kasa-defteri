@@ -1,7 +1,7 @@
 {
- "kod": 160,
- "ad": "1.6.0",
+ "kod": 170,
+ "ad": "1.7.0",
  "apk": "TatliYansit.apk",
- "sha256": "a8ac3efee17a7363f7c02888caa6fcea0c96ed42701b77cfb6c88417d1aec970",
- "not": "İnternetteki videoyu TV'de açma, altyazı (.srt), fotoğraf slaytı."
+ "sha256": "81fb25152be90105a52eb0f67fd1ae2b2e12dd30f307a37d5961ee887e12c40b",
+ "not": "Tanılama bilgisi paylaşma; TV'deki alıcı kendiliğinden güncellenir."
 }
