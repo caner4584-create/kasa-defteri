@@ -141,7 +141,8 @@ function ozet() {
   const butceler = butceDurumu(S.ay), son = [...il].sort((a, b) => b.zaman - a.zaman).slice(0, 6);
   const gecen = ayOzeti(ayKaydir(S.ay, -1)).gider, deg = gecen > 0 ? Math.round((o.gider / gecen - 1) * 100) : null;
   const bo = borcOzeti(), varlik = toplamVarlik(), ayKisa = AYLAR[+S.ay.slice(5) - 1];
-  return ust("Tatlı Cüzdan") + (D._bozuk ? '<div class="kart uyari" style="margin-bottom:10px">Kayıt dosyası okunamadı; boş başlatıldı. Yedeğin varsa Daha → Yedekten geri yükle.</div>' : "") + `
+  const apk = yerel("apkBekleyen");
+  return ust("Tatlı Cüzdan") + (apk ? `<div class="kart liste" style="margin-bottom:10px;border-color:var(--vurgu)"><div class="satir">${mi("indir", "#34C77B")}<div class="orta"><b>Yeni sürüm hazır${apk !== "yeni" ? " · " + e(apk) : ""}</b><small>İndirildi; kurmak için dokun</small></div><button class="dugme ana" data-a="apkkur">Kur</button></div></div>` : "") + (yerel("bildirimErisimiVar") === false && !D.ayar.otoGizle ? `<div class="kart liste" style="margin-bottom:10px;border-color:var(--uyari)"><div class="satir" data-a="otomatik">${mi("simsek", "#F5A623")}<div class="orta"><b>Otomatik okuma kapalı</b><small>Harcamalar kendiliğinden eklensin: dokun</small></div><button class="dugme kucuk" data-a="otogizle">Gizle</button></div></div>` : "") + (D._bozuk ? '<div class="kart uyari" style="margin-bottom:10px">Kayıt dosyası okunamadı; boş başlatıldı. Yedeğin varsa Daha → Yedekten geri yükle.</div>' : "") + `
   <div class="kahraman"><small>Toplam varlık</small><div class="buyuk">${varlik < 0 ? "−" : ""}${para(Math.abs(varlik))}</div>
     <div class="kh"><div><i>${svg("asagi")}</i><span><small>${ayKisa} geliri</small><b>${para(o.gelir)}</b></span></div>
       <div><i>${svg("yukari")}</i><span><small>${ayKisa} gideri</small><b>${para(o.gider)}</b></span></div></div></div>
@@ -532,6 +533,7 @@ window.geri = () => {                       // Android geri tuşu: true = burada
   return false;
 };
 const yenidenAc = () => { S.guncelle = false; simdiKaydet(); if (typeof Y.yenidenYukle === "function") Y.yenidenYukle(); else location.reload(); };
+window.apkHazir = () => { if ($("#sayfa").hidden) ciz(); tost("Uygulamanın yeni sürümü indirildi. Özet ekranından kurabilirsin."); };
 window.arkaPlana = () => { S.arka = Date.now(); };
 function bildirimCek() {
   let l = [];
@@ -701,6 +703,8 @@ const EYLEM = {
   faltyeni: () => { formOku(); F.altGir = !F.altGir; islemFormuCiz(); const g = $("#f_yenialt"); if (g) g.focus(); },
   faltekle: () => { const v = $("#f_yenialt").value.trim(); formOku(); if (!v) return tost("Alt kategori adını yaz."); const k = kat(F.kat); if (!k.alt.includes(v)) { k.alt.push(v); kaydet(); } F.alt = v; F.altGir = false; islemFormuCiz(); },
   gorunumayar: () => gorunumSayfasi(),
+  apkkur: () => { simdiKaydet(); if (!yerel("apkKur")) tost("Kurulum açılamadı. İndirilenler klasöründeki TatliCuzdan-guncelleme dosyasına dokun."); },
+  otogizle: () => { D.ayar.otoGizle = true; kaydet(); ciz(); },
   otomatik: () => otomatikSayfasi(), bildirimayar: () => yerel("bildirimAyarAc"), uygayar: () => yerel("uygulamaAyarAc"),
   temasec: d => { D.ayar.tema = d.t; kaydet(); ciz(); gorunumSayfasi(); },
   vurgusec: d => { D.ayar.vurgu = d.v; kaydet(); ciz(); gorunumSayfasi(); },
