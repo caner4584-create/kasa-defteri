@@ -1,11 +1,12 @@
 {
  "dosyalar": {
-  "index.html": "eeb8e6052998634290ad706edda9febbbbdc09b6e05a68a31683a28aef9d8f5f",
-  "stil.css": "1649c428d2e64b15a3a4eff43f41915d5be1c61f29b72e705d2aa456d6f95f08",
-  "uyg.js": "5192398020475d19da59619ebff00c05e90edc12d9f6ec12d191300382c38dff",
-  "veri.js": "46e0b7787183d749bb5260b10d428abe3b5cbd41e1f220f56ad304561312f2b5"
+  "ikon.js": "a00807acba8029e1507a407c129c3238bcbd5cf199ab7e18019e7260e7bff160",
+  "index.html": "a497eb6901f74e173a4e07ef97081ccb87d5f775e1cab8dc976fb8dd4d7e35c6",
+  "stil.css": "a6aa0c34b55b9556a5e4933d7a4c17273d86e0afbba3908f23116568e439208c",
+  "uyg.js": "b753cec9cfa036826368c0b32e029dab6734d0cd727e09101db980c2a5e6c647",
+  "veri.js": "c730086d3f777a3e57965d5051a9df8d003cfa19eb2af7b18de8597b1789c2a7"
  },
  "enAzKopru": 2,
- "surum": 2,
+ "surum": 3,
  "uygulama": "cuzdan"
 }
