@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 16;
+const ARAYUZ_SURUM = 18;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -326,6 +326,14 @@ function hedefPlani(h, simdi) {
   return {ay, aylik: kalan / ay, kalan};
 }
 
+/** Geçen ayın özeti (aylık rapor kartı için). Geçen ayda hiç işlem yoksa null. */
+function ayRaporu(k) {
+  const il = ayIslemleri(k); if (!il.length) return null;
+  const o = ayOzeti(k), on = ayOzeti(ayKaydir(k, -1)), d = kategoriDokumu(il, "gider");
+  const bt = butceDurumu(k), asan = bt.filter(x => x.oran > 1);
+  return {ay: k, o, degisim: on.gider > 0 ? Math.round((o.gider / on.gider - 1) * 100) : null, ilk: d.slice(0, 3), butceSay: bt.length, asan};
+}
+
 /** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
 function butceOnerisi(simdi) {
   const buAy = ayAnahtar(simdi || Date.now()), top = {}, r = {}; let aySay = 0, genel = 0;
@@ -454,7 +462,7 @@ function widgetOzeti() {
   return {ay: AYLAR[new Date().getMonth()], gider: D.ayar.pin ? "•••• ₺" : para(o.gider), gelir: D.ayar.pin ? "••••" : para(o.gelir), net: para(o.net),
           varlik: para(toplamVarlik()),
           plan: sira ? sira.p.ad + " · " + kisa(sira.p.tutar) + " · " + (sira.durum === "gecikti" ? "gecikti" : sira.kalanGun === 0 ? "bugün" : sira.kalanGun + " gün") : "",
-          butce: b ? "Bütçe %" + Math.round(b.oran * 100) : ""};
+          butce: (() => { const hb = harcanabilir(k); if (hb && !D.ayar.pin) return hb.kalan >= 0 ? "Bugün " + kisa(Math.floor(hb.gunluk)) : "Sınır aşıldı"; return b ? "Bütçe %" + Math.round(b.oran * 100) : ""; })()};
 }
 
 function csv(islemler) {
