@@ -16,11 +16,11 @@
  "dosyalar": {
   "ikon.js": "a17f739e1ce611c26228f9e336fdfd51550128d834afa92388a06f8d88c35c24",
   "index.html": "a497eb6901f74e173a4e07ef97081ccb87d5f775e1cab8dc976fb8dd4d7e35c6",
-  "stil.css": "b9b202be0291287bd105cbc7cab8060e3ade9da4c6e48b66fa5a46a88582cf59",
-  "uyg.js": "507a76246de5ec1947dc3663ff81bbe49a228bc96834b15f1f5313e513093b99",
-  "veri.js": "1deba900fd67c2b38d14ca3aac7a71da07859e738fc0cabb0cc8b92e886dcfa8"
+  "stil.css": "17e8de3bdbed76035a2fb35b777f0e3c75dd115f681c383b8ad0dfaaecca695b",
+  "uyg.js": "9d10f67587eac231f5fc92007164811865705f52bdb2773ddd5deec3e2b1a764",
+  "veri.js": "e0f48790eaf9a0bfb9074290ea132527dace99f06e3c109b22a7f9ffb28dc13e"
  },
  "enAzKopru": 2,
- "surum": 18,
+ "surum": 19,
  "uygulama": "cuzdan"
 }
