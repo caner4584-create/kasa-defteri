@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 15;
+const ARAYUZ_SURUM = 17;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -177,7 +177,7 @@ function kategoriDokumu(islemler, tur) {
 }
 
 // ---- planlı ödemeler (sabit giderler / gelirler) ----
-const planAktifMi = (p, k) => p.aktif !== false && p.bas <= k && (!p.bitis || k <= p.bitis);
+const planAktifMi = (p, k) => p.aktif !== false && p.bas <= k && (!p.bitis || k <= p.bitis) && !(p.atla && p.atla[k]);   // atla: o ay ödeme yok
 const planOdemesi = (p, k) => D.islemler.find(i => i.planId === p.id && i.planAy === k);
 function planVade(p, k) { return new Date(+k.slice(0, 4), +k.slice(5) - 1, Math.min(p.gun, aydakiGun(k)), 12).getTime(); }
 /** Taksitli planda kaçıncı taksit: {sira, toplam} ya da null. */
@@ -300,6 +300,8 @@ function icgoruler(k, simdi) {
   const b = top(il), g = top(onceki);
   for (const x of butceDurumu(k)) if (x.oran >= .8) r.push({ikon: "hedef", renk: x.oran >= 1 ? "#EF5B6B" : "#F5A623", eylem: "butceler",
     metin: `<b>${x.id === "_toplam" ? "Toplam" : kat(x.id).ad}</b> bütçesi${x.oran >= 1 ? " " + kisa(x.harcanan - x.limit) + " aşıldı" : "nin %" + Math.round(x.oran * 100) + "'i doldu"}.`});
+  for (const p of D.planlar) if (p.yeniTutar > 0 && p.aktif !== false) r.push({ikon: p.yeniTutar > p.tutar ? "artis" : "asagi", renk: p.yeniTutar > p.tutar ? "#EF5B6B" : "#34C77B", eylem: "planfiyat", veri: p.id,
+    metin: `<b>${p.ad}</b> ${para(p.tutar)} iken ${para(p.yeniTutar)} olmuş (${p.yeniTutar > p.tutar ? "+" : "−"}%${Math.round(Math.abs(p.yeniTutar / p.tutar - 1) * 100)}). Sabit ödemeyi güncellemek için dokun.`});
   if (guncel) for (const x of ayPlanlari(k, simdi)) if (x.durum !== "odendi" && x.p.t === "gider" && x.kalanGun <= 3) r.push({ikon: "takvim", renk: x.kalanGun < 0 ? "#EF5B6B" : "#5B8DEF", eylem: "sekme", veri: "planli",
     metin: `<b>${x.p.ad}</b> (${kisa(x.p.tutar)}) ${x.kalanGun < 0 ? -x.kalanGun + " gün gecikti" : x.kalanGun === 0 ? "bugün ödenecek" : x.kalanGun + " gün sonra"}.`});
   const artis = Object.keys(b).map(id => ({id, bu: b[id], on: g[id] || 0})).filter(x => x.on > 0 && x.bu - x.on >= 300 && x.bu / x.on >= 1.25).sort((x, y) => (y.bu - y.on) - (x.bu - x.on))[0];
@@ -312,6 +314,24 @@ function icgoruler(k, simdi) {
   if (o.gelir > 0 && !guncel) r.push({ikon: "para", renk: o.net >= 0 ? "#34C77B" : "#EF5B6B", eylem: "sekme", veri: "analiz", metin: o.net >= 0 ? `Gelirinin <b>%${Math.round(o.net / o.gelir * 100)}</b>'ini biriktirdin (${kisa(o.net)}).` : `Gelirinden <b>${kisa(-o.net)}</b> fazla harcadın.`});
   if (guncel) { const t = tekrarlayanlar(simdi)[0]; if (t) r.push({ikon: "yenile", renk: "#A07CF5", eylem: "sekme", veri: "planli", metin: `<b>${t.ad}</b> her ay tekrarlıyor (≈${kisa(t.tutar)}). Sabit ödemelere ekleyebilirsin.`}); }
   return r.slice(0, 5);
+}
+
+/** Hedefe tarih konmuşsa: {ay, aylik} (kalan ay ve ayda biriktirilmesi gereken); süresi geçtiyse {gecti:true}. */
+function hedefPlani(h, simdi) {
+  const kalan = h.hedef - h.biriken;
+  if (!h.tarih || kalan <= 0) return null;
+  const gun = (h.tarih - (simdi || Date.now())) / 86400000;
+  if (gun < 0) return {gecti: true, kalan};
+  const ay = Math.max(1, Math.ceil(gun / 30.44));
+  return {ay, aylik: kalan / ay, kalan};
+}
+
+/** Geçen ayın özeti (aylık rapor kartı için). Geçen ayda hiç işlem yoksa null. */
+function ayRaporu(k) {
+  const il = ayIslemleri(k); if (!il.length) return null;
+  const o = ayOzeti(k), on = ayOzeti(ayKaydir(k, -1)), d = kategoriDokumu(il, "gider");
+  const bt = butceDurumu(k), asan = bt.filter(x => x.oran > 1);
+  return {ay: k, o, degisim: on.gider > 0 ? Math.round((o.gider / on.gider - 1) * 100) : null, ilk: d.slice(0, 3), butceSay: bt.length, asan};
 }
 
 /** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
@@ -383,6 +403,8 @@ function planEsle(i) {
     if (x.odeme || x.p.t !== "gider" || ad.length < 3 || !(is.includes(ad) || ad.includes(is))) continue;
     if (Math.abs(i.tutar - x.p.tutar) > x.p.tutar * .25) continue;
     i.planId = x.p.id; i.planAy = k; i.kat = x.p.kat; i.alt = x.p.alt || "";
+    // Fiyat değişmiş (zam): kullanıcıya sorulmak üzere not edilir.
+    if (Math.abs(i.tutar - x.p.tutar) > Math.max(1, x.p.tutar * .01)) x.p.yeniTutar = i.tutar; else delete x.p.yeniTutar;
     return x.p;
   }
   return null;
@@ -440,7 +462,7 @@ function widgetOzeti() {
   return {ay: AYLAR[new Date().getMonth()], gider: D.ayar.pin ? "•••• ₺" : para(o.gider), gelir: D.ayar.pin ? "••••" : para(o.gelir), net: para(o.net),
           varlik: para(toplamVarlik()),
           plan: sira ? sira.p.ad + " · " + kisa(sira.p.tutar) + " · " + (sira.durum === "gecikti" ? "gecikti" : sira.kalanGun === 0 ? "bugün" : sira.kalanGun + " gün") : "",
-          butce: b ? "Bütçe %" + Math.round(b.oran * 100) : ""};
+          butce: (() => { const hb = harcanabilir(k); if (hb && !D.ayar.pin) return hb.kalan >= 0 ? "Bugün " + kisa(Math.floor(hb.gunluk)) : "Sınır aşıldı"; return b ? "Bütçe %" + Math.round(b.oran * 100) : ""; })()};
 }
 
 function csv(islemler) {
