@@ -187,3 +187,62 @@ h2 a{font-size:13.5px;font-weight:600}
 .not{font-size:13px}
 .gun{padding:18px 2px 4px}
 body.ozet-ekrani #ekle{display:none}
+
+/* ---- arayüz 19: canlı kartlar ve hareket ---- */
+.bn{position:relative;overflow:hidden;flex:0 0 200px;aspect-ratio:1.586;border-radius:20px;padding:14px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(135deg,var(--r),var(--r2));box-shadow:0 10px 24px -12px var(--r)}
+.bn:before{content:"";position:absolute;right:-30%;bottom:-55%;width:90%;aspect-ratio:1;border-radius:50%;border:22px solid rgba(255,255,255,.08)}
+.bn>*{position:relative}
+.bn-ust{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;font-weight:600;opacity:.95}
+.bn-ust>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn-ik{font-size:20px;opacity:.85}
+.bn-cip{width:30px;height:22px;border-radius:5px;flex:0 0 auto;background:linear-gradient(135deg,#F7DC8A,#C99A2E);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.bn-alt small{display:block;font-size:11px;opacity:.8}
+.bn-alt b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bn em{position:absolute;right:16px;bottom:16px;font-style:normal;font-size:12px;letter-spacing:.1em;opacity:.85}
+.bn.buyuk{width:100%;max-width:360px;margin:0 auto 6px;flex:none;padding:20px 22px;border-radius:24px}
+.bn.buyuk .bn-ust{font-size:15px}.bn.buyuk .bn-alt b{font-size:28px}
+.bn.buyuk em{bottom:22px;right:22px}
+.bn-cubuk{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:8px 0 4px;max-width:65%}
+.bn-cubuk i{display:block;height:100%;border-radius:3px;background:#fff}
+.hesaplar .hk.ekle{flex:0 0 92px;aspect-ratio:auto}
+.belir{animation:belir .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes belir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#sayfa:not([hidden]){animation:yuksel .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes yuksel{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#perde:not([hidden]){animation:sol .2s ease}
+@keyframes sol{from{opacity:0}to{opacity:1}}
+#tost:not([hidden]){animation:tostg .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes tostg{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.kart,.bn,.hz i,.tsp,.dugme,.bn-cip,.satir,.kahraman{transition:transform .12s ease}
+.bn:active,.tsp:active,.hz:active i,.dugme:active,.kahraman:active{transform:scale(.97)}
+.satir[data-a]:active{opacity:.7}
+.kahraman{background:linear-gradient(135deg,var(--vurgu),var(--vurgu2));background-size:160% 160%;animation:akis 9s ease-in-out infinite alternate}
+@keyframes akis{from{background-position:0% 30%}to{background-position:100% 70%}}
+.cubuk i{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bos .ki{width:56px;height:56px;font-size:26px;border-radius:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bn-alt small{letter-spacing:0}
+
+/* ---- arayüz 20: daha okunaklı yazılar ---- */
+html,body{font-size:16.5px}
+h1{font-size:28px}
+h2{font-size:18.5px}
+.kutu small,.dilimler div,.efsane{font-size:13.5px}
+.kutu b{font-size:18px}
+.orta b{font-size:16px}
+.orta small,.sag small{font-size:13px}
+.sag{font-size:16px}
+.not,.tsp p,.serit{font-size:14.5px}
+.cip{font-size:14px;padding:8px 14px}
+.bolmeli button,.tursec button{font-size:15px}
+.kahraman small{font-size:14px}
+.kh small{font-size:12.5px}.kh b{font-size:16.5px}
+.hz{font-size:13.5px}
+.bn-ust{font-size:14.5px}.bn-alt small{font-size:12.5px}.bn-alt b{font-size:21px}
+#alt button{font-size:12px}
+label{font-size:13.5px}
+svg.grafik text{font-size:11.5px}
+.aysec span{font-size:14.5px;min-width:100px}
+.bos{font-size:15px}
+.rozet{font-size:11px}

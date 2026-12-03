@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 18;
+const ARAYUZ_SURUM = 20;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -309,7 +309,7 @@ function icgoruler(k, simdi) {
   const azalis = Object.keys(g).map(id => ({id, bu: b[id] || 0, on: g[id]})).filter(x => x.on - x.bu >= 300 && x.bu / x.on <= .75 && x.bu > 0).sort((x, y) => (y.on - y.bu) - (x.on - x.bu))[0];
   if (azalis) r.push({ikon: "asagi", renk: "#34C77B", eylem: "katdetay", veri: azalis.id, metin: `<b>${kat(azalis.id).ad}</b> harcaman geçen ayın aynı dönemine göre %${Math.round((1 - azalis.bu / azalis.on) * 100)} azaldı.`});
   const th = guncel ? aySonuTahmini(k) : null, gecen = ayOzeti(ayKaydir(k, -1)).gider;
-  if (th && gecen > 0 && Math.abs(th.tahmin / gecen - 1) >= .1) r.push({ikon: "grafik", renk: th.tahmin > gecen ? "#F5A623" : "#34C77B", eylem: "sekme", veri: "analiz",
+  if (th && gecen > 0 && th.degisken > 0 && new Date(simdi).getDate() >= 5 && Math.abs(th.tahmin / gecen - 1) >= .1) r.push({ikon: "grafik", renk: th.tahmin > gecen ? "#F5A623" : "#34C77B", eylem: "sekme", veri: "analiz",
     metin: `Bu hızla ay sonu giderin <b>${kisa(th.tahmin)}</b> olur; geçen aydan %${Math.round(Math.abs(th.tahmin / gecen - 1) * 100)} ${th.tahmin > gecen ? "fazla" : "az"}.`});
   if (o.gelir > 0 && !guncel) r.push({ikon: "para", renk: o.net >= 0 ? "#34C77B" : "#EF5B6B", eylem: "sekme", veri: "analiz", metin: o.net >= 0 ? `Gelirinin <b>%${Math.round(o.net / o.gelir * 100)}</b>'ini biriktirdin (${kisa(o.net)}).` : `Gelirinden <b>${kisa(-o.net)}</b> fazla harcadın.`});
   if (guncel) { const t = tekrarlayanlar(simdi)[0]; if (t) r.push({ikon: "yenile", renk: "#A07CF5", eylem: "sekme", veri: "planli", metin: `<b>${t.ad}</b> her ay tekrarlıyor (≈${kisa(t.tutar)}). Sabit ödemelere ekleyebilirsin.`}); }
