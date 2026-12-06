@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 24;
+const ARAYUZ_SURUM = 26;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -98,6 +98,7 @@ function simdiKaydet() {
   try { Y.kaydet(JSON.stringify(D)); } catch (e) {}
   try { Y.widget(JSON.stringify(widgetOzeti())); } catch (e) {}
   yerel("hatirlat", JSON.stringify(D.ayar.hatirlat ? hatirlatmaListesi() : []));
+  yerel("haftalik", D.ayar.haftalik ? JSON.stringify(haftaOzeti()) : "");
 }
 
 // ---- yardımcılar ----
@@ -337,6 +338,47 @@ function ayRaporu(k) {
   const o = ayOzeti(k), on = ayOzeti(ayKaydir(k, -1)), d = kategoriDokumu(il, "gider");
   const bt = butceDurumu(k), asan = bt.filter(x => x.oran > 1);
   return {ay: k, o, degisim: on.gider > 0 ? Math.round((o.gider / on.gider - 1) * 100) : null, ilk: d.slice(0, 3), butceSay: bt.length, asan};
+}
+
+/**
+ * İçinde bulunulan haftanın (pazartesiden bugüne) gider özeti. Pazartesi sabahı bildirim olarak gösterilir;
+ * {hafta: haftanın pazartesisi "yyyy-aa-gg", baslik, metin}.
+ */
+function haftaOzeti(simdi) {
+  simdi = simdi || Date.now();
+  const d = new Date(simdi); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  const bas = d.getTime(), onceki = bas - 7 * 86400000, ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const g = D.islemler.filter(i => i.t === "gider" && tlMi(i) && i.zaman >= bas && i.zaman <= simdi);
+  const top = g.reduce((t, i) => t + i.tutar, 0), ot = D.islemler.filter(i => i.t === "gider" && tlMi(i) && i.zaman >= onceki && i.zaman < bas).reduce((t, i) => t + i.tutar, 0);
+  const dk = kategoriDokumu(g, "gider")[0];
+  return {hafta: ymd, baslik: g.length ? "Geçen hafta " + kisa(top) + " harcadın" : "Geçen hafta harcama kaydı yok",
+          metin: g.length ? g.length + " gider" + (dk ? " · en çok " + kat(dk.id).ad + " " + kisa(dk.tutar) : "") + (ot > 0 ? " · önceki haftaya göre %" + Math.abs(Math.round((top / ot - 1) * 100)) + (top > ot ? " fazla" : " az") : "") : "Uygulamayı açıp harcamalarını gözden geçirebilirsin."};
+}
+
+// ---- abonelikler ve etiketler ----
+/** Sabit ödeme abonelik mi: kullanıcı işaretlediyse o, değilse "Dijital & abonelik" kategorisindekiler. */
+const aboneMi = p => p.t === "gider" && (p.abone != null ? !!p.abone : p.kat === "dijital");
+/** Aboneliğin bir sonraki çekim tarihi (ms); bitmiş ya da durdurulmuşsa 0. */
+function sonrakiCekim(p, simdi) {
+  simdi = simdi || Date.now();
+  let k = ayAnahtar(simdi);
+  for (let j = 0; j < 3; j++, k = ayKaydir(k, 1)) {
+    if (!planAktifMi(p, k)) continue;
+    const v = planVade(p, k);
+    if (!planOdemesi(p, k) && v >= simdi - 86400000) return v;
+  }
+  return 0;
+}
+function abonelikOzeti() {
+  const l = D.planlar.filter(p => aboneMi(p) && p.aktif !== false && !(p.bitis && p.bitis < ayAnahtar(Date.now())));
+  return {l, aylik: l.reduce((t, p) => t + p.tutar, 0)};
+}
+const etiketCoz = s => [...new Set(String(s || "").split(/[,#]/).map(x => x.trim().toLocaleLowerCase("tr")).filter(Boolean))].slice(0, 6);
+/** Kullanılan etiketler: [{ad, adet, gider}] — en çok kullanılandan aza. */
+function tumEtiketler() {
+  const m = {};
+  for (const i of D.islemler) for (const t of i.etiket || []) { const o = m[t] || (m[t] = {ad: t, adet: 0, gider: 0}); o.adet++; if (i.t === "gider" && tlMi(i)) o.gider += i.tutar; }
+  return Object.values(m).sort((a, b) => b.adet - a.adet);
 }
 
 /** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
