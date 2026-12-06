@@ -1,7 +1,7 @@
 {
- "kod": 170,
- "ad": "1.7.0",
+ "kod": 180,
+ "ad": "1.8.0",
  "apk": "TatliYansit.apk",
- "sha256": "81fb25152be90105a52eb0f67fd1ae2b2e12dd30f307a37d5961ee887e12c40b",
- "not": "Tanılama bilgisi paylaşma; TV'deki alıcı kendiliğinden güncellenir."
+ "sha256": "ff66a98e4bc7bd4670fa0b405ec02b8d5e26d80f098b2c6d0ec1572b5fc63672",
+ "not": "Yarım kalan video kaldığı yerden devam eder; sürükleyerek sarma çubuğu; bildirimden duraklat/sonraki."
 }
