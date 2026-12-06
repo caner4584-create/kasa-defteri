@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 23;
+const ARAYUZ_SURUM = 25;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -73,6 +73,8 @@ function yukle() {
   try { D = ham ? JSON.parse(ham) : yeniDurum(); } catch (e) { D = yeniDurum(); D._bozuk = true; }
   for (const [k, v] of Object.entries(yeniDurum())) if (D[k] === undefined) D[k] = v;
   tasarimGocu();
+  // Arayüz 24: Vodafone Pay de varsayılan olarak okunur (kullanıcı isteği); liste önceden değiştirildiyse bir kez eklenir.
+  if (!D.ayar.vfAcildi) { if (D.ayar.kaynaklar) D.ayar.kaynaklar["Vodafone Pay"] = true; D.ayar.vfAcildi = 1; }
 }
 
 // Arayüz 3: emoji yerine çizgi simgeler ve kategori renkleri. Kullanıcının kendi seçtiği emojiye dokunulmaz.
@@ -337,6 +339,32 @@ function ayRaporu(k) {
   return {ay: k, o, degisim: on.gider > 0 ? Math.round((o.gider / on.gider - 1) * 100) : null, ilk: d.slice(0, 3), butceSay: bt.length, asan};
 }
 
+// ---- abonelikler ve etiketler ----
+/** Sabit ödeme abonelik mi: kullanıcı işaretlediyse o, değilse "Dijital & abonelik" kategorisindekiler. */
+const aboneMi = p => p.t === "gider" && (p.abone != null ? !!p.abone : p.kat === "dijital");
+/** Aboneliğin bir sonraki çekim tarihi (ms); bitmiş ya da durdurulmuşsa 0. */
+function sonrakiCekim(p, simdi) {
+  simdi = simdi || Date.now();
+  let k = ayAnahtar(simdi);
+  for (let j = 0; j < 3; j++, k = ayKaydir(k, 1)) {
+    if (!planAktifMi(p, k)) continue;
+    const v = planVade(p, k);
+    if (!planOdemesi(p, k) && v >= simdi - 86400000) return v;
+  }
+  return 0;
+}
+function abonelikOzeti() {
+  const l = D.planlar.filter(p => aboneMi(p) && p.aktif !== false && !(p.bitis && p.bitis < ayAnahtar(Date.now())));
+  return {l, aylik: l.reduce((t, p) => t + p.tutar, 0)};
+}
+const etiketCoz = s => [...new Set(String(s || "").split(/[,#]/).map(x => x.trim().toLocaleLowerCase("tr")).filter(Boolean))].slice(0, 6);
+/** Kullanılan etiketler: [{ad, adet, gider}] — en çok kullanılandan aza. */
+function tumEtiketler() {
+  const m = {};
+  for (const i of D.islemler) for (const t of i.etiket || []) { const o = m[t] || (m[t] = {ad: t, adet: 0, gider: 0}); o.adet++; if (i.t === "gider" && tlMi(i)) o.gider += i.tutar; }
+  return Object.values(m).sort((a, b) => b.adet - a.adet);
+}
+
 /** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
 function butceOnerisi(simdi) {
   const buAy = ayAnahtar(simdi || Date.now()), top = {}, r = {}; let aySay = 0, genel = 0;
@@ -443,7 +471,7 @@ function hesapBirlestir(kaynakId, hedefId) {
  * Otomatik okumada hangi bankaların alınacağı. Varsayılan yalnızca Garanti BBVA (BonusFlaş dahil);
  * öteki bankalar (örn. dükkânın Fibabanka kartı) kullanıcı açmadıkça deftere yazılmaz.
  */
-const VARSAYILAN_KAYNAK = {"Garanti BBVA": true};
+const VARSAYILAN_KAYNAK = {"Garanti BBVA": true, "Vodafone Pay": true};
 const kaynakAdi = s => /fiba/.test(sade((s.kaynak || "") + " " + (s.govde || ""))) ? "Fibabanka" : (s.kaynak || "Bilinmeyen");
 const kaynakIzinli = ad => !!(D.ayar.kaynaklar || VARSAYILAN_KAYNAK)[ad];
 /** Bir kaynaktan otomatik okunmuş işlemler (o kaynağın açtığı hesaplardaki SMS/bildirim kayıtları). */
