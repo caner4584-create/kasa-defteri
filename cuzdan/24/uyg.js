@@ -692,7 +692,7 @@ function smsTara(sessiz) {
 function metinEkle(metin) {
   let liste = [];
   try { liste = JSON.parse(Y.metinCoz(metin) || "[]"); } catch (x) {}
-  const n = smsAktar(liste);
+  const n = smsAktar(liste, true);
   S.sekme = "islemler"; S.ay = liste.length ? ayAnahtar(liste[0].zaman) : S.ay;
   ciz();
   tost(n ? n + " harcama eklendi." : liste.length ? "Bu harcama zaten kayıtlı." : "Bu metinde harcama bulunamadı.");
@@ -722,6 +722,18 @@ function bildirimCek() {
   const n = l.length ? smsAktar(l) : 0;
   if (n) { ciz(); tost(n + " harcama kendiliğinden eklendi."); }
 }
+/** Otomatik okunacak bankalar: açık olanlardan gelen harcamalar deftere yazılır. */
+function kaynakListesi() {
+  const izin = D.ayar.kaynaklar || VARSAYILAN_KAYNAK, ad = new Set(["Garanti BBVA", "Vodafone Pay", ...Object.keys(D.ayar.gorulenKaynak || {}), ...Object.keys(izin),
+    ...D.hesaplar.flatMap(h => [h.smsAd, ...(h.smsAdlar || [])]).filter(Boolean).map(x => x.split(" ·")[0]),
+    ...(D.islemler.some(i => i.kaynak === "sms" && /fiba/.test(sade(i.govde || ""))) ? ["Fibabanka"] : [])]);
+  ad.delete("Paylaşılan"); ad.delete("Bilinmeyen");
+  return `<h2>Okunacak bankalar</h2><div class="not" style="margin-top:0">Yalnızca açık olanların harcamaları deftere yazılır. Kapalı bir bankadan (örn. dükkânın kartı) gelen mesajlar yok sayılır.</div>
+    <div class="kart liste" style="margin-top:8px">${[...ad].sort().map(k => { const acik = !!izin[k], g = (D.ayar.gorulenKaynak || {})[k] || 0, eski = acik ? 0 : kaynakIslemleri(k).length;
+      return `<div class="satir"><div class="orta" data-a="kaynakac" data-k="${e(k)}"><b>${e(k)}</b><small>${acik ? "Okunuyor" : "Okunmuyor"}${g ? " · " + g + " mesaj görüldü" : ""}</small></div>
+        ${eski ? `<button class="dugme kucuk tehlike" data-a="kaynaksil" data-k="${e(k)}">${eski} işlemi sil</button>` : ""}
+        <button class="dugme kucuk ${acik ? "ana" : ""}" data-a="kaynakac" data-k="${e(k)}">${acik ? "Açık" : "Kapalı"}</button></div>`; }).join("")}</div>`;
+}
 function otomatikSayfasi() {
   F = {tip: "liste"};
   const var_ = yerel("bildirimErisimiVar");
@@ -730,6 +742,7 @@ function otomatikSayfasi() {
       <div class="not">Banka ya da Vodafone Pay'den bir <b>kart harcaması</b> ya da <b>nakit çekim</b> SMS'i veya bildirimi geldiğinde uygulama onu okur ve deftere ekler. EFT, havale ve FAST gibi para transferleri bilerek eklenmez. Kişisel mesajların ve harcama olmayan bildirimlerin metni hiçbir yere yazılmaz; hiçbir şey telefondan dışarı çıkmaz.</div>
       <div class="not">Çalışmıyorsa: Ayarlar → Uygulamalar → Tatlı Cüzdan → <b>Otomatik başlatma</b>'yı aç ve pil tasarrufunu "Kısıtlama yok" yap.</div>
       <div class="dugmeler"><button class="dugme" data-a="bildirimayar">Erişim ayarını aç</button></div>
+      ${kaynakListesi()}
       ${(() => { let l = []; try { l = JSON.parse(yerel("okunamayanlar") || "[]").filter(x => !transferMetni(x.g)); } catch (x) {} if (yerel("okunamayanlar") === undefined) return "";
         return `<h2>Okunamayan banka bildirimleri <span>${l.length}</span></h2>` + (l.length ? `<div class="not" style="margin-top:0">Bankadan geldiği belli, içinde tutar olan ama harcama olarak çözülemeyen bildirimler. Harcama olması gerekeni varsa bu ekranın görüntüsünü gönder; kalıbı eklenir. Şifre ve kod mesajları burada hiç tutulmaz.</div>`
           + l.slice().reverse().map(x => `<div class="kart" style="margin-top:8px;padding:12px"><small class="solgun">${e(x.b || "")} · ${new Date(x.z).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</small><div style="font-size:13.5px;margin-top:4px">${e(x.g)}</div></div>`).join("")
@@ -910,6 +923,9 @@ const EYLEM = {
   parmakac: () => { D.ayar.parmak = !D.ayar.parmak; kaydet(); kilitAyari(); },
   parmaksor: () => yerel("parmakIziSor"),
   ekrangizli: () => { D.ayar.ekranGizli = !D.ayar.ekranGizli; yerel("ekranGizli", !!D.ayar.ekranGizli); kaydet(); kilitAyari(); ciz(); },
+  kaynakac: d => { const k = D.ayar.kaynaklar = D.ayar.kaynaklar || {...VARSAYILAN_KAYNAK}; if (k[d.k]) delete k[d.k]; else k[d.k] = true; kaydet(); const y = $("#sayfa").scrollTop; otomatikSayfasi(); $("#sayfa").scrollTop = y; },
+  kaynaksil: d => { const l = kaynakIslemleri(d.k); if (!l.length || !confirm(`${d.k} bankasından otomatik okunmuş ${l.length} işlem silinsin mi?\nElle girdiğin işlemlere dokunulmaz.`)) return;
+    const sil = new Set(l.map(i => i.id)); D.islemler = D.islemler.filter(i => !sil.has(i.id)); kaydet(); ciz(); const y = $("#sayfa").scrollTop; otomatikSayfasi(); $("#sayfa").scrollTop = y; tost(l.length + " işlem silindi."); },
   hrenk: d => { formOku(); F.renk = d.r; const y = $("#sayfa").scrollTop; hesapFormuCiz(); $("#sayfa").scrollTop = y; },
   hizligider: () => islemFormu(null),
   hizligelir: () => { islemFormu(null); F.t = "gelir"; F.kat = ""; islemFormuCiz(); },

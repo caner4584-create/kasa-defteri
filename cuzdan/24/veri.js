@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 22;
+const ARAYUZ_SURUM = 24;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -73,6 +73,8 @@ function yukle() {
   try { D = ham ? JSON.parse(ham) : yeniDurum(); } catch (e) { D = yeniDurum(); D._bozuk = true; }
   for (const [k, v] of Object.entries(yeniDurum())) if (D[k] === undefined) D[k] = v;
   tasarimGocu();
+  // Arayüz 24: Vodafone Pay de varsayılan olarak okunur (kullanıcı isteği); liste önceden değiştirildiyse bir kez eklenir.
+  if (!D.ayar.vfAcildi) { if (D.ayar.kaynaklar) D.ayar.kaynaklar["Vodafone Pay"] = true; D.ayar.vfAcildi = 1; }
 }
 
 // Arayüz 3: emoji yerine çizgi simgeler ve kategori renkleri. Kullanıcının kendi seçtiği emojiye dokunulmaz.
@@ -439,11 +441,26 @@ function hesapBirlestir(kaynakId, hedefId) {
   return n;
 }
 
-function smsAktar(liste) {
+/**
+ * Otomatik okumada hangi bankaların alınacağı. Varsayılan yalnızca Garanti BBVA (BonusFlaş dahil);
+ * öteki bankalar (örn. dükkânın Fibabanka kartı) kullanıcı açmadıkça deftere yazılmaz.
+ */
+const VARSAYILAN_KAYNAK = {"Garanti BBVA": true, "Vodafone Pay": true};
+const kaynakAdi = s => /fiba/.test(sade((s.kaynak || "") + " " + (s.govde || ""))) ? "Fibabanka" : (s.kaynak || "Bilinmeyen");
+const kaynakIzinli = ad => !!(D.ayar.kaynaklar || VARSAYILAN_KAYNAK)[ad];
+/** Bir kaynaktan otomatik okunmuş işlemler (o kaynağın açtığı hesaplardaki SMS/bildirim kayıtları). */
+function kaynakIslemleri(ad) {
+  const hs = new Set(D.hesaplar.filter(h => [h.smsAd, ...(h.smsAdlar || [])].some(x => x && (x === ad || x.startsWith(ad + " ·")))).map(h => h.id));
+  return D.islemler.filter(i => i.kaynak === "sms" && !i.paylasildi && (ad === "Fibabanka" ? /fiba/.test(sade(i.govde || "")) || hs.has(i.hesap) : hs.has(i.hesap)));
+}
+
+function smsAktar(liste, elle) {
   let n = 0;
   for (const s of liste) {
     if (!s || !s.anahtar || D.gorulen[s.anahtar]) continue;
     D.gorulen[s.anahtar] = 1;
+    // Elle paylaşılan metin her zaman alınır; otomatik okunanlar yalnızca izinli bankalardan.
+    if (!elle) { const ka = kaynakAdi(s); (D.ayar.gorulenKaynak = D.ayar.gorulenKaynak || {})[ka] = (D.ayar.gorulenKaynak[ka] || 0) + 1; if (!kaynakIzinli(ka)) continue; }
     if (transferMetni(s.govde)) continue;
     const h = smsHesabi(s), ia = isyeriAnahtar(s.isyeri);
     // Aynı harcama iki kanaldan gelebilir (SMS + banka uygulamasının bildirimi): aynı hesap, aynı tutar, 5 dakika içinde.
@@ -455,7 +472,7 @@ function smsAktar(liste) {
         if (es.yeni && es.t === "gider") { const kr = D.kurallar[ia], e2 = SMS_KATEGORI[s.kategori] || ["diger", ""]; es.kat = kr ? kr.kat : e2[0]; es.alt = kr ? kr.alt : e2[1]; } kaydet(); }
       continue;
     }
-    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL", yeni: 1};
+    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL", yeni: 1, ...(elle ? {paylasildi: 1} : {})};
     if (s.tur === "nakit") {
       D.islemler.push({...temel, id: kimlik(), t: "transfer", tutar: Math.abs(s.tutar), hesap: h, hedef: "nakit", kat: "", alt: ""});
     } else if (s.tutar < 0) {
