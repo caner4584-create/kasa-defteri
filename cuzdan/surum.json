@@ -1,26 +1,26 @@
 {
  "apk": {
   "otomatik": {
-   "ad": "1.7",
-   "dosya": "tatlicuzdan-72.apk",
-   "kod": 72,
-   "sha256": "ab3d1d4187870ef1769439f1adbe01ce3bf2992f37fa7213c7cda12611019815"
+   "ad": "1.8",
+   "dosya": "tatlicuzdan-82.apk",
+   "kod": 82,
+   "sha256": "d6941e0e8f4d749a2ae0fc32c034a7af1f6d062763b8ebe1c6ce795661d13e39"
   },
   "paylasim": {
-   "ad": "1.7",
-   "dosya": "tatlicuzdan-71.apk",
-   "kod": 71,
-   "sha256": "26a8a058ec598b1f857abaa656d60a113376f09258eb81f431fb23f7385a5314"
+   "ad": "1.8",
+   "dosya": "tatlicuzdan-81.apk",
+   "kod": 81,
+   "sha256": "db587d4232b456a6c76b82795ec307348e08f4152335128aafc05a28200a3179"
   }
  },
  "dosyalar": {
   "ikon.js": "a17f739e1ce611c26228f9e336fdfd51550128d834afa92388a06f8d88c35c24",
   "index.html": "a497eb6901f74e173a4e07ef97081ccb87d5f775e1cab8dc976fb8dd4d7e35c6",
   "stil.css": "c1ac496244317f3518b4380ba37ebf27ae535d56b277b054f9063090fe8fd6b0",
-  "uyg.js": "5f5a823080551424df0dedf84d96ac336cd10be15b21f9ce86a90af983eb0c69",
-  "veri.js": "9bc571c155aa0926a6427a7e0c0e95e52e981a1ad8439ab9d32bed9a8b37c389"
+  "uyg.js": "b812c3649d3d47fbc4a59d3ad7b5284d0f6030eabc1ed74d9146c78b37500562",
+  "veri.js": "b4dff6de7582c4c15888861aa12cc238d380ba485b98d937faef044007747f93"
  },
  "enAzKopru": 2,
- "surum": 21,
+ "surum": 22,
  "uygulama": "cuzdan"
 }

@@ -10,7 +10,7 @@ const Y = window.Yerel || {
 };
 // Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
 const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
-const ARAYUZ_SURUM = 20;
+const ARAYUZ_SURUM = 22;
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
@@ -300,6 +300,9 @@ function icgoruler(k, simdi) {
   const b = top(il), g = top(onceki);
   for (const x of butceDurumu(k)) if (x.oran >= .8) r.push({ikon: "hedef", renk: x.oran >= 1 ? "#EF5B6B" : "#F5A623", eylem: "butceler",
     metin: `<b>${x.id === "_toplam" ? "Toplam" : kat(x.id).ad}</b> bütçesi${x.oran >= 1 ? " " + kisa(x.harcanan - x.limit) + " aşıldı" : "nin %" + Math.round(x.oran * 100) + "'i doldu"}.`});
+  if (guncel) for (const h of D.hesaplar) { if (h.tur !== "kart") continue; const d = kartDurumu(h, simdi);
+    if (d.sonOdeme && d.borc > 0.5 && d.kalanGun >= 0 && d.kalanGun <= 3) r.push({ikon: "kart", renk: "#EF5B6B", eylem: "kartode", veri: h.id,
+      metin: `<b>${h.ad}</b> son ödemesi ${d.kalanGun === 0 ? "bugün" : d.kalanGun + " gün sonra"}. Borcu ödeyince dokun, kart borcu kapansın.`}); }
   for (const p of D.planlar) if (p.yeniTutar > 0 && p.aktif !== false) r.push({ikon: p.yeniTutar > p.tutar ? "artis" : "asagi", renk: p.yeniTutar > p.tutar ? "#EF5B6B" : "#34C77B", eylem: "planfiyat", veri: p.id,
     metin: `<b>${p.ad}</b> ${para(p.tutar)} iken ${para(p.yeniTutar)} olmuş (${p.yeniTutar > p.tutar ? "+" : "−"}%${Math.round(Math.abs(p.yeniTutar / p.tutar - 1) * 100)}). Sabit ödemeyi güncellemek için dokun.`});
   if (guncel) for (const x of ayPlanlari(k, simdi)) if (x.durum !== "odendi" && x.p.t === "gider" && x.kalanGun <= 3) r.push({ikon: "takvim", renk: x.kalanGun < 0 ? "#EF5B6B" : "#5B8DEF", eylem: "sekme", veri: "planli",
@@ -365,7 +368,7 @@ const isyeriAnahtar = s => sade(s).replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+
 /** SMS kaynağına göre hesap bulur, yoksa açar ("Garanti BBVA ·4183"). */
 function smsHesabi(s) {
   const ad = s.kaynak + (s.kart ? " ·" + s.kart : "");
-  let h = D.hesaplar.find(x => x.smsAd === ad);
+  let h = D.hesaplar.find(x => x.smsAd === ad || (x.smsAdlar || []).includes(ad));
   if (!h) {
     const tur = /vodafone|paycell|papara|tosla|ininal/i.test(s.kaynak) ? "dijital" : "kart";
     h = {id: kimlik(), ad, tur, bas: 0, smsAd: ad};
@@ -410,6 +413,32 @@ function planEsle(i) {
   return null;
 }
 
+/** Banka mesajında taksit sayısı ("3 taksit", "6 taksitli"); taksit teklifi ve peşin/tek çekim değilse. */
+function smsTaksit(govde) {
+  const t = sade(govde || "");
+  if (/taksitlendir|ertele|tek cekim|pesin/.test(t)) return 0;
+  const m = t.match(/(\d{1,2})\s*taksit/);
+  const n = m ? +m[1] : 0;
+  return n >= 2 && n <= 36 ? n : 0;
+}
+
+/** İki hesabı birleştirir: kaynağın işlemleri, sabit ödemeleri, açılış bakiyesi ve SMS eşleşmesi hedefe geçer. */
+function hesapBirlestir(kaynakId, hedefId) {
+  const k = hesap(kaynakId), h = D.hesaplar.find(x => x.id === hedefId);
+  if (!h || kaynakId === hedefId) return 0;
+  let n = 0;
+  for (const i of D.islemler) { if (i.hesap === kaynakId) { i.hesap = hedefId; n++; } if (i.hedef === kaynakId) { i.hedef = hedefId; n++; } }
+  D.islemler = D.islemler.filter(i => !(i.t === "transfer" && i.hesap === i.hedef));
+  for (const p of D.planlar) if (p.hesap === kaynakId) p.hesap = hedefId;
+  h.bas = Math.round(((+h.bas || 0) + (+k.bas || 0)) * 100) / 100;
+  h.smsAdlar = [...new Set([...(h.smsAdlar || []), ...(k.smsAdlar || []), ...(k.smsAd ? [k.smsAd] : [])])];
+  if (!h.limit && k.limit) { h.limit = k.limit; h.kesim = h.kesim || k.kesim; h.sonOdeme = h.sonOdeme || k.sonOdeme; }
+  D.hesaplar = D.hesaplar.filter(x => x.id !== kaynakId);
+  if (D.ayar.sonHesap === kaynakId) D.ayar.sonHesap = hedefId;
+  kaydet();
+  return n;
+}
+
 function smsAktar(liste) {
   let n = 0;
   for (const s of liste) {
@@ -420,7 +449,7 @@ function smsAktar(liste) {
     // Aynı harcama iki kanaldan gelebilir (SMS + banka uygulamasının bildirimi): aynı hesap, aynı tutar, 5 dakika içinde.
     // Çift yazılmaz; eldeki kayıtta yer adı yoksa yenisinden tamamlanır.
     const bilinmiyor = x => !x || /^Bilinmeyen/.test(x);
-    const es = D.islemler.find(i => i.kaynak === "sms" && i.hesap === h && (i.pb || "TL") === (s.pb || "TL") && Math.abs(i.tutar - Math.abs(s.tutar)) < 0.005 && Math.abs(i.zaman - s.zaman) < 300000);
+    const es = D.islemler.find(i => i.kaynak === "sms" && i.hesap === h && (i.pb || "TL") === (s.pb || "TL") && (!i.taksit || i.taksit.sira === 1) && Math.abs((i.grupTutar || i.tutar) - Math.abs(s.tutar)) < 0.005 && Math.abs(i.zaman - s.zaman) < 300000);
     if (es) {
       if (bilinmiyor(es.isyeri) && !bilinmiyor(s.isyeri)) { es.isyeri = s.isyeri; es.govde = s.govde;
         if (es.yeni && es.t === "gider") { const kr = D.kurallar[ia], e2 = SMS_KATEGORI[s.kategori] || ["diger", ""]; es.kat = kr ? kr.kat : e2[0]; es.alt = kr ? kr.alt : e2[1]; } kaydet(); }
@@ -433,6 +462,13 @@ function smsAktar(liste) {
       D.islemler.push({...temel, id: kimlik(), t: "gelir", tutar: -s.tutar, hesap: h, kat: "iade", alt: ""});
     } else {
       const kural = D.kurallar[ia], es = SMS_KATEGORI[s.kategori] || ["diger", ""];
+      const tk = smsTaksit(s.govde);
+      if (tk && hesap(h).tur === "kart" && (s.pb || "TL") === "TL") {
+        // Bankanın "3 taksit" dediği alışveriş: tutar aylara bölünür, kart borcuna tamamı yazılır.
+        const grup = taksitliEkle({...temel, t: "gider", tutar: s.tutar, hesap: h, kat: kural ? kural.kat : es[0], alt: kural ? kural.alt : es[1]}, tk);
+        for (const i of D.islemler) if (i.grup === grup) i.grupTutar = s.tutar;
+        n++; continue;
+      }
       D.islemler.push({...temel, id: kimlik(), t: "gider", tutar: s.tutar, hesap: h,
                        kat: kural ? kural.kat : es[0], alt: kural ? kural.alt : es[1]});
     }

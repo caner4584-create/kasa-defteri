@@ -51,7 +51,7 @@ function islemSatiri(i) {
   const isaret = i.t === "gelir" ? "+" : i.t === "gider" ? "−" : "";
   const tutar = tlMi(i) ? para(i.tutar) : _pf.format(i.tutar) + " " + i.pb;
   return `<div class="satir" data-a="duzenle" data-id="${i.id}">${tr ? `<div class="ki" style="--r:var(--transfer)">${svg("aktar")}</div>` : ki(k)}
-    <div class="orta"><b>${e(baslik)}${i.kaynak === "sms" ? '<span class="rozet">SMS</span>' : i.planId ? '<span class="rozet">sabit</span>' : ""}${i.taksit ? `<span class="rozet">${i.taksit.sira}/${i.taksit.toplam}</span>` : ""}${i.yeni ? '<span class="rozet sari">yeni</span>' : ""}${i.doviz ? `<span class="rozet">${_pf.format(i.doviz.tutar)} ${i.doviz.pb}</span>` : ""}</b><small>${e(alt)}</small></div>
+    <div class="orta"><b>${e(baslik)}${i.kaynak === "sms" ? '<span class="rozet">SMS</span>' : i.planId ? '<span class="rozet">sabit</span>' : ""}${i.taksit ? `<span class="rozet">${i.taksit.sira}/${i.taksit.toplam}${i.grupTutar && i.kaynak === "sms" ? " oto" : ""}</span>` : ""}${i.yeni ? '<span class="rozet sari">yeni</span>' : ""}${i.doviz ? `<span class="rozet">${_pf.format(i.doviz.tutar)} ${i.doviz.pb}</span>` : ""}</b><small>${e(alt)}</small></div>
     <div class="sag ${i.t}">${isaret}${tutar}<small>${d.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"})}</small></div></div>`;
 }
 
@@ -219,7 +219,7 @@ function baslarken() {
 }
 /** Otomatik eklenen, henüz bakılmamış işlemler. */
 function gozdenGecir() {
-  const l = D.islemler.filter(i => i.yeni).sort((a, b) => b.zaman - a.zaman);
+  const l = D.islemler.filter(i => i.yeni && (!i.taksit || i.taksit.sira === 1)).sort((a, b) => b.zaman - a.zaman);
   if (!l.length) return "";
   return `<div class="kart liste" style="margin-top:14px;box-shadow:inset 0 0 0 1px var(--uyari)"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px"><b>Gözden geçir · ${l.length} otomatik işlem</b><button class="dugme kucuk" data-a="onayhepsi">Hepsi doğru</button></div>
     ${l.slice(0, 5).map(i => { const tr = i.t === "transfer", k = tr ? null : kat(i.kat);
@@ -401,7 +401,7 @@ function daha() {
     ${m("hedefler", "Birikim hedefleri", D.hedefler.length ? D.hedefler.length + " hedef" : "Tatil, araba, acil durum fonu…", "bayrak", "#A07CF5")}</div>
   <h2>Görünüm ve güvenlik</h2><div class="kart liste">
     ${m("gorunumayar", "Tema ve renkler", (TEMALAR[D.ayar.tema] || TEMALAR.gece).ad + " tema", "palet", "#EC5C9A")}
-    ${m("kilit", "Uygulama kilidi", D.ayar.pin ? "Açık · 4 haneli şifreyle" : "Kapalı", "kilit", "#7C6CF2")}
+    ${m("kilit", "Kilit ve gizlilik", (D.ayar.pin ? "Kilit açık" + (D.ayar.parmak ? " · parmak izi" : "") : "Kilit kapalı") + (D.ayar.ekranGizli ? " · ekran görüntüsü engelli" : ""), "kilit", "#7C6CF2")}
     ${m("hatirlat", "Ödeme hatırlatmaları", D.ayar.hatirlat ? "Açık · vadesinden bir gün önce ve vade günü" : "Kapalı", "zil", "#FF8A4C")}</div>
   <h2>Banka ve Vodafone Pay SMS'leri</h2><div class="kart liste">
     ${sms ? (izin ? m("smstara", "SMS'leri şimdi tara", "Uygulama her açılışta kendisi de tarar", "mesaj", "#22B8C4")
@@ -608,6 +608,8 @@ function hesapFormuCiz() {
       <div class="iki"><div><label>Hesap kesim günü</label><select id="f_kesim"><option value="">—</option>${Array.from({length: 31}, (_, j) => `<option ${+F.kesim === j + 1 ? "selected" : ""}>${j + 1}</option>`).join("")}</select></div>
       <div><label>Son ödeme günü</label><select id="f_sonodeme"><option value="">—</option>${Array.from({length: 31}, (_, j) => `<option ${+F.sonodeme === j + 1 ? "selected" : ""}>${j + 1}</option>`).join("")}</select></div></div>
       <div class="not">Bu üçü girilince özet ekranında dönem harcaman, kalan limitin ve son ödemeye kalan gün görünür.</div>` : ""}
+    ${h && D.hesaplar.length > 1 ? `<label>Başka hesapla birleştir</label><div style="display:flex;gap:8px"><select id="f_birles" style="flex:1"><option value="">Seç…</option>${D.hesaplar.filter(x => x.id !== F.id).map(x => `<option value="${x.id}">${e(x.ad)}</option>`).join("")}</select><button class="dugme" data-a="hbirlestir">Birleştir</button></div>
+      <div class="not">Aynı kart ya da hesap iki kez açıldıysa (örn. "Kredi kartı" ile otomatik açılan "Garanti BBVA ·1017"): bu hesabın bütün işlemleri seçtiğin hesaba taşınır, bu hesap silinir. Bundan sonra gelen banka mesajları da seçtiğin hesaba yazılır.</div>` : ""}
     <div class="dugmeler"><button class="dugme ana" data-a="hesapkaydet" style="flex:1">Kaydet</button>${h ? '<button class="dugme tehlike" data-a="hesapsil">Sil</button>' : ""}</div>`);
 }
 function kategorilerSayfasi() {
@@ -712,6 +714,7 @@ window.geri = () => {                       // Android geri tuşu: true = burada
 };
 const yenidenAc = () => { S.guncelle = false; simdiKaydet(); if (typeof Y.yenidenYukle === "function") Y.yenidenYukle(); else location.reload(); };
 window.apkHazir = () => { if ($("#sayfa").hidden) ciz(); tost("Uygulamanın yeni sürümü indirildi. Özet ekranından kurabilirsin."); };
+window.parmakSonuc = ok => { if (ok && !$("#kilit").hidden) { $("#kilit").hidden = true; ciz(); } };
 window.arkaPlana = () => { S.arka = Date.now(); };
 function bildirimCek() {
   let l = [];
@@ -792,13 +795,18 @@ function kilitAyari() {
   F = {tip: "kilit"};
   sayfaAc(baslik("Uygulama kilidi") + (D.ayar.pin ? `<div class="not" style="margin-top:0">Kilit açık. Uygulama açılırken ve bir dakikadan uzun arka planda kaldıktan sonra şifre sorulur.</div><div class="dugmeler"><button class="dugme tehlike" data-a="kilitkaldir">Kilidi kaldır</button></div><h2>Şifreyi değiştir</h2>` : `<div class="not" style="margin-top:0">4 haneli bir şifre belirle. <b>Şifreyi unutursan veriye ulaşmanın yolu yedekten geri yüklemektir</b>; önce Daha → Yedek al ile yedek almanı öneririm.</div>`)
     + `<div class="iki"><div><label>Yeni şifre</label><input type="text" inputmode="numeric" maxlength="4" id="f_pin1" style="-webkit-text-security:disc"></div><div><label>Tekrar</label><input type="text" inputmode="numeric" maxlength="4" id="f_pin2" style="-webkit-text-security:disc"></div></div>
-    <div class="dugmeler"><button class="dugme ana" data-a="kilitkur" style="flex:1">${D.ayar.pin ? "Şifreyi değiştir" : "Kilidi aç"}</button></div>`);
+    <div class="dugmeler"><button class="dugme ana" data-a="kilitkur" style="flex:1">${D.ayar.pin ? "Şifreyi değiştir" : "Kilidi aç"}</button></div>
+    ${D.ayar.pin && yerel("parmakIziVar") ? `<div class="satir" data-a="parmakac" style="margin-top:14px">${mi("kilit", "#7C6CF2")}<div class="orta"><b>Parmak izi ya da yüzle aç</b><small>${D.ayar.parmak ? "Açık · şifre yedek olarak kalır" : "Kapalı"}</small></div><div class="sag">${D.ayar.parmak ? svg("tamam") : ""}</div></div>` : ""}
+    ${yerel("parmakIziVar") === undefined && D.ayar.pin ? '<div class="not">Parmak iziyle açma için uygulamanın 1.8 sürümü gerekir.</div>' : ""}
+    ${typeof Y.ekranGizli === "function" ? `<div class="satir" data-a="ekrangizli">${mi("kalkan", "#22B8C4")}<div class="orta"><b>Ekran görüntüsünü engelle</b><small style="white-space:normal">${D.ayar.ekranGizli ? "Açık · ekran görüntüsü alınamaz, son uygulamalarda tutarlar görünmez" : "Kapalı"}</small></div><div class="sag">${D.ayar.ekranGizli ? svg("tamam") : ""}</div></div>` : ""}`);
 }
 let _pin = "";
 function kilitle() {
   _pin = ""; sayfaKapat();
   $("#kilit").hidden = false;
-  $("#kilit").innerHTML = `<div class="kb">Tatlı Cüzdan</div><div class="kn" id="kn">${"○".repeat(4)}</div><div class="kt">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(t => t === "" ? "<span></span>" : `<button data-a="pt" data-t="${t}">${t}</button>`).join("")}</div>`;
+  const parmak = D.ayar.parmak && yerel("parmakIziVar");
+  if (parmak) setTimeout(() => yerel("parmakIziSor"), 250);
+  $("#kilit").innerHTML = (parmak ? `<button class="dugme" data-a="parmaksor" style="position:absolute;bottom:calc(40px + env(safe-area-inset-bottom))">${svg("kilit")} Parmak iziyle aç</button>` : "") + `<div class="kb">Tatlı Cüzdan</div><div class="kn" id="kn">${"○".repeat(4)}</div><div class="kt">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(t => t === "" ? "<span></span>" : `<button data-a="pt" data-t="${t}">${t}</button>`).join("")}</div>`;
 }
 function pinTus(t) {
   if (t === "⌫") _pin = _pin.slice(0, -1); else if (_pin.length < 4) _pin += t;
@@ -890,11 +898,18 @@ const EYLEM = {
   gbak: () => { yerel("guncellemeBak"); tost("Denetleniyor…"); setTimeout(() => { const g = $("#gdurum"); if (g) { g.textContent = yerel("guncellemeDurumu") || ""; tost(g.textContent || "Sonuç alınamadı."); } }, 5000); },
   hesapdetay: d => hesapSayfasi(d.id),
   basladi: () => { D.ayar.basladi = true; kaydet(); ciz(); },
-  onay: d => { const i = D.islemler.find(x => x.id === d.id); if (i) delete i.yeni; kaydet(); ciz(); },
+  onay: d => { const i = D.islemler.find(x => x.id === d.id); if (i) for (const x of D.islemler) if (x === i || (i.grup && x.grup === i.grup)) delete x.yeni; kaydet(); ciz(); },
   onayhepsi: () => { for (const i of D.islemler) delete i.yeni; kaydet(); ciz(); tost("Hepsi onaylandı."); },
   butceoner: () => { const o = butceOnerisi(); let n = 0; document.querySelectorAll("#sayfa input[data-b]").forEach(g => { if (!g.value.trim() && o[g.dataset.b]) { g.value = _kf.format(o[g.dataset.b]); n++; } });
     tost(n ? n + " boş alan son üç ayın ortalamasıyla dolduruldu. Değiştirip Kaydet'e dokun." : "Doldurulacak boş alan yok."); },
   katdetay: d => katSayfasi(d.id),
+  hbirlestir: () => { const hid = $("#f_birles").value; if (!hid) return tost("Birleştirilecek hesabı seç.");
+    const k = hesap(F.id), h = hesap(hid);
+    if (!confirm(`"${k.ad}" hesabı "${h.ad}" ile birleştirilsin mi?\nİşlemleri "${h.ad}" hesabına taşınır ve "${k.ad}" silinir.`)) return;
+    const n = hesapBirlestir(F.id, hid); ciz(); hesaplarSayfasi(); tost(`${n} işlem "${h.ad}" hesabına taşındı.`); },
+  parmakac: () => { D.ayar.parmak = !D.ayar.parmak; kaydet(); kilitAyari(); },
+  parmaksor: () => yerel("parmakIziSor"),
+  ekrangizli: () => { D.ayar.ekranGizli = !D.ayar.ekranGizli; yerel("ekranGizli", !!D.ayar.ekranGizli); kaydet(); kilitAyari(); ciz(); },
   hrenk: d => { formOku(); F.renk = d.r; const y = $("#sayfa").scrollTop; hesapFormuCiz(); $("#sayfa").scrollTop = y; },
   hizligider: () => islemFormu(null),
   hizligelir: () => { islemFormu(null); F.t = "gelir"; F.kat = ""; islemFormuCiz(); },
