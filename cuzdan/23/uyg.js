@@ -401,7 +401,7 @@ function daha() {
     ${m("hedefler", "Birikim hedefleri", D.hedefler.length ? D.hedefler.length + " hedef" : "Tatil, araba, acil durum fonu…", "bayrak", "#A07CF5")}</div>
   <h2>Görünüm ve güvenlik</h2><div class="kart liste">
     ${m("gorunumayar", "Tema ve renkler", (TEMALAR[D.ayar.tema] || TEMALAR.gece).ad + " tema", "palet", "#EC5C9A")}
-    ${m("kilit", "Uygulama kilidi", D.ayar.pin ? "Açık · 4 haneli şifreyle" : "Kapalı", "kilit", "#7C6CF2")}
+    ${m("kilit", "Kilit ve gizlilik", (D.ayar.pin ? "Kilit açık" + (D.ayar.parmak ? " · parmak izi" : "") : "Kilit kapalı") + (D.ayar.ekranGizli ? " · ekran görüntüsü engelli" : ""), "kilit", "#7C6CF2")}
     ${m("hatirlat", "Ödeme hatırlatmaları", D.ayar.hatirlat ? "Açık · vadesinden bir gün önce ve vade günü" : "Kapalı", "zil", "#FF8A4C")}</div>
   <h2>Banka ve Vodafone Pay SMS'leri</h2><div class="kart liste">
     ${sms ? (izin ? m("smstara", "SMS'leri şimdi tara", "Uygulama her açılışta kendisi de tarar", "mesaj", "#22B8C4")
@@ -692,7 +692,7 @@ function smsTara(sessiz) {
 function metinEkle(metin) {
   let liste = [];
   try { liste = JSON.parse(Y.metinCoz(metin) || "[]"); } catch (x) {}
-  const n = smsAktar(liste);
+  const n = smsAktar(liste, true);
   S.sekme = "islemler"; S.ay = liste.length ? ayAnahtar(liste[0].zaman) : S.ay;
   ciz();
   tost(n ? n + " harcama eklendi." : liste.length ? "Bu harcama zaten kayıtlı." : "Bu metinde harcama bulunamadı.");
@@ -714,12 +714,25 @@ window.geri = () => {                       // Android geri tuşu: true = burada
 };
 const yenidenAc = () => { S.guncelle = false; simdiKaydet(); if (typeof Y.yenidenYukle === "function") Y.yenidenYukle(); else location.reload(); };
 window.apkHazir = () => { if ($("#sayfa").hidden) ciz(); tost("Uygulamanın yeni sürümü indirildi. Özet ekranından kurabilirsin."); };
+window.parmakSonuc = ok => { if (ok && !$("#kilit").hidden) { $("#kilit").hidden = true; ciz(); } };
 window.arkaPlana = () => { S.arka = Date.now(); };
 function bildirimCek() {
   let l = [];
   try { l = JSON.parse(yerel("bildirimAl") || "[]"); } catch (x) {}
   const n = l.length ? smsAktar(l) : 0;
   if (n) { ciz(); tost(n + " harcama kendiliğinden eklendi."); }
+}
+/** Otomatik okunacak bankalar: açık olanlardan gelen harcamalar deftere yazılır. */
+function kaynakListesi() {
+  const izin = D.ayar.kaynaklar || VARSAYILAN_KAYNAK, ad = new Set(["Garanti BBVA", "Vodafone Pay", ...Object.keys(D.ayar.gorulenKaynak || {}), ...Object.keys(izin),
+    ...D.hesaplar.flatMap(h => [h.smsAd, ...(h.smsAdlar || [])]).filter(Boolean).map(x => x.split(" ·")[0]),
+    ...(D.islemler.some(i => i.kaynak === "sms" && /fiba/.test(sade(i.govde || ""))) ? ["Fibabanka"] : [])]);
+  ad.delete("Paylaşılan"); ad.delete("Bilinmeyen");
+  return `<h2>Okunacak bankalar</h2><div class="not" style="margin-top:0">Yalnızca açık olanların harcamaları deftere yazılır. Kapalı bir bankadan (örn. dükkânın kartı) gelen mesajlar yok sayılır.</div>
+    <div class="kart liste" style="margin-top:8px">${[...ad].sort().map(k => { const acik = !!izin[k], g = (D.ayar.gorulenKaynak || {})[k] || 0, eski = acik ? 0 : kaynakIslemleri(k).length;
+      return `<div class="satir"><div class="orta" data-a="kaynakac" data-k="${e(k)}"><b>${e(k)}</b><small>${acik ? "Okunuyor" : "Okunmuyor"}${g ? " · " + g + " mesaj görüldü" : ""}</small></div>
+        ${eski ? `<button class="dugme kucuk tehlike" data-a="kaynaksil" data-k="${e(k)}">${eski} işlemi sil</button>` : ""}
+        <button class="dugme kucuk ${acik ? "ana" : ""}" data-a="kaynakac" data-k="${e(k)}">${acik ? "Açık" : "Kapalı"}</button></div>`; }).join("")}</div>`;
 }
 function otomatikSayfasi() {
   F = {tip: "liste"};
@@ -729,6 +742,7 @@ function otomatikSayfasi() {
       <div class="not">Banka ya da Vodafone Pay'den bir <b>kart harcaması</b> ya da <b>nakit çekim</b> SMS'i veya bildirimi geldiğinde uygulama onu okur ve deftere ekler. EFT, havale ve FAST gibi para transferleri bilerek eklenmez. Kişisel mesajların ve harcama olmayan bildirimlerin metni hiçbir yere yazılmaz; hiçbir şey telefondan dışarı çıkmaz.</div>
       <div class="not">Çalışmıyorsa: Ayarlar → Uygulamalar → Tatlı Cüzdan → <b>Otomatik başlatma</b>'yı aç ve pil tasarrufunu "Kısıtlama yok" yap.</div>
       <div class="dugmeler"><button class="dugme" data-a="bildirimayar">Erişim ayarını aç</button></div>
+      ${kaynakListesi()}
       ${(() => { let l = []; try { l = JSON.parse(yerel("okunamayanlar") || "[]").filter(x => !transferMetni(x.g)); } catch (x) {} if (yerel("okunamayanlar") === undefined) return "";
         return `<h2>Okunamayan banka bildirimleri <span>${l.length}</span></h2>` + (l.length ? `<div class="not" style="margin-top:0">Bankadan geldiği belli, içinde tutar olan ama harcama olarak çözülemeyen bildirimler. Harcama olması gerekeni varsa bu ekranın görüntüsünü gönder; kalıbı eklenir. Şifre ve kod mesajları burada hiç tutulmaz.</div>`
           + l.slice().reverse().map(x => `<div class="kart" style="margin-top:8px;padding:12px"><small class="solgun">${e(x.b || "")} · ${new Date(x.z).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</small><div style="font-size:13.5px;margin-top:4px">${e(x.g)}</div></div>`).join("")
@@ -794,13 +808,18 @@ function kilitAyari() {
   F = {tip: "kilit"};
   sayfaAc(baslik("Uygulama kilidi") + (D.ayar.pin ? `<div class="not" style="margin-top:0">Kilit açık. Uygulama açılırken ve bir dakikadan uzun arka planda kaldıktan sonra şifre sorulur.</div><div class="dugmeler"><button class="dugme tehlike" data-a="kilitkaldir">Kilidi kaldır</button></div><h2>Şifreyi değiştir</h2>` : `<div class="not" style="margin-top:0">4 haneli bir şifre belirle. <b>Şifreyi unutursan veriye ulaşmanın yolu yedekten geri yüklemektir</b>; önce Daha → Yedek al ile yedek almanı öneririm.</div>`)
     + `<div class="iki"><div><label>Yeni şifre</label><input type="text" inputmode="numeric" maxlength="4" id="f_pin1" style="-webkit-text-security:disc"></div><div><label>Tekrar</label><input type="text" inputmode="numeric" maxlength="4" id="f_pin2" style="-webkit-text-security:disc"></div></div>
-    <div class="dugmeler"><button class="dugme ana" data-a="kilitkur" style="flex:1">${D.ayar.pin ? "Şifreyi değiştir" : "Kilidi aç"}</button></div>`);
+    <div class="dugmeler"><button class="dugme ana" data-a="kilitkur" style="flex:1">${D.ayar.pin ? "Şifreyi değiştir" : "Kilidi aç"}</button></div>
+    ${D.ayar.pin && yerel("parmakIziVar") ? `<div class="satir" data-a="parmakac" style="margin-top:14px">${mi("kilit", "#7C6CF2")}<div class="orta"><b>Parmak izi ya da yüzle aç</b><small>${D.ayar.parmak ? "Açık · şifre yedek olarak kalır" : "Kapalı"}</small></div><div class="sag">${D.ayar.parmak ? svg("tamam") : ""}</div></div>` : ""}
+    ${yerel("parmakIziVar") === undefined && D.ayar.pin ? '<div class="not">Parmak iziyle açma için uygulamanın 1.8 sürümü gerekir.</div>' : ""}
+    ${typeof Y.ekranGizli === "function" ? `<div class="satir" data-a="ekrangizli">${mi("kalkan", "#22B8C4")}<div class="orta"><b>Ekran görüntüsünü engelle</b><small style="white-space:normal">${D.ayar.ekranGizli ? "Açık · ekran görüntüsü alınamaz, son uygulamalarda tutarlar görünmez" : "Kapalı"}</small></div><div class="sag">${D.ayar.ekranGizli ? svg("tamam") : ""}</div></div>` : ""}`);
 }
 let _pin = "";
 function kilitle() {
   _pin = ""; sayfaKapat();
   $("#kilit").hidden = false;
-  $("#kilit").innerHTML = `<div class="kb">Tatlı Cüzdan</div><div class="kn" id="kn">${"○".repeat(4)}</div><div class="kt">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(t => t === "" ? "<span></span>" : `<button data-a="pt" data-t="${t}">${t}</button>`).join("")}</div>`;
+  const parmak = D.ayar.parmak && yerel("parmakIziVar");
+  if (parmak) setTimeout(() => yerel("parmakIziSor"), 250);
+  $("#kilit").innerHTML = (parmak ? `<button class="dugme" data-a="parmaksor" style="position:absolute;bottom:calc(40px + env(safe-area-inset-bottom))">${svg("kilit")} Parmak iziyle aç</button>` : "") + `<div class="kb">Tatlı Cüzdan</div><div class="kn" id="kn">${"○".repeat(4)}</div><div class="kt">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(t => t === "" ? "<span></span>" : `<button data-a="pt" data-t="${t}">${t}</button>`).join("")}</div>`;
 }
 function pinTus(t) {
   if (t === "⌫") _pin = _pin.slice(0, -1); else if (_pin.length < 4) _pin += t;
@@ -901,6 +920,12 @@ const EYLEM = {
     const k = hesap(F.id), h = hesap(hid);
     if (!confirm(`"${k.ad}" hesabı "${h.ad}" ile birleştirilsin mi?\nİşlemleri "${h.ad}" hesabına taşınır ve "${k.ad}" silinir.`)) return;
     const n = hesapBirlestir(F.id, hid); ciz(); hesaplarSayfasi(); tost(`${n} işlem "${h.ad}" hesabına taşındı.`); },
+  parmakac: () => { D.ayar.parmak = !D.ayar.parmak; kaydet(); kilitAyari(); },
+  parmaksor: () => yerel("parmakIziSor"),
+  ekrangizli: () => { D.ayar.ekranGizli = !D.ayar.ekranGizli; yerel("ekranGizli", !!D.ayar.ekranGizli); kaydet(); kilitAyari(); ciz(); },
+  kaynakac: d => { const k = D.ayar.kaynaklar = D.ayar.kaynaklar || {...VARSAYILAN_KAYNAK}; if (k[d.k]) delete k[d.k]; else k[d.k] = true; kaydet(); const y = $("#sayfa").scrollTop; otomatikSayfasi(); $("#sayfa").scrollTop = y; },
+  kaynaksil: d => { const l = kaynakIslemleri(d.k); if (!l.length || !confirm(`${d.k} bankasından otomatik okunmuş ${l.length} işlem silinsin mi?\nElle girdiğin işlemlere dokunulmaz.`)) return;
+    const sil = new Set(l.map(i => i.id)); D.islemler = D.islemler.filter(i => !sil.has(i.id)); kaydet(); ciz(); const y = $("#sayfa").scrollTop; otomatikSayfasi(); $("#sayfa").scrollTop = y; tost(l.length + " işlem silindi."); },
   hrenk: d => { formOku(); F.renk = d.r; const y = $("#sayfa").scrollTop; hesapFormuCiz(); $("#sayfa").scrollTop = y; },
   hizligider: () => islemFormu(null),
   hizligelir: () => { islemFormu(null); F.t = "gelir"; F.kat = ""; islemFormuCiz(); },
