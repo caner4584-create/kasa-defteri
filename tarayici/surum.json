@@ -1,22 +1,23 @@
 {
  "apk": {
   "tek": {
-   "ad": "2.2",
-   "dosya": "tatlitarayici-4.apk",
-   "kod": 4,
-   "sha256": "0d14b1dc44e1411cdec8c95f315a5352005a9c156d90af3997897d49ac9d2cd4"
+   "ad": "2.3",
+   "dosya": "tatlitarayici-5.apk",
+   "kod": 5,
+   "sha256": "489c37a1269228ba7cebc817e6a0cabe15acaff3436dd76e7c8b653d14d7c1a3"
   }
  },
  "dosyalar": {
   "ikon.js": "6026c25bf7500e2428fca817610b323aa8015238aa0c56d3533b34240ce57c2d",
   "index.html": "24fd9efccac09beeafe3ca3e944345520701ba11372bd1ef37a9410810339d09",
-  "islem.js": "1447492306d32837f0cc4ae68f6ddf62de0a8bf3f3c6c8ea047734498114c950",
-  "kamera.js": "38844b510102cac0ecb477c7b8f3e485e1e11aee0f2d38c9c2de22cbc75595bc",
+  "islem.js": "29b33ea6fc3519b981ac8d5f0fa5416d8200a100e4f88918e5b742e29d738a23",
+  "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
+  "kamera.js": "8b5227eb47cb1c8524a9ab351ff6b032419939c11755debf1dd48526b978a3c1",
   "ocr.js": "b4f6d14cdc84caf84e4a9442ef57683df70fb7e82e56205a0a385feb2c605f20",
-  "stil.css": "d611d35a823d1589f9c716c99642ed4760e750e8830bb9f3e84bd9267df118bb",
-  "uyg.js": "6555b1f9f412d4f4162e99478f2f70efd2c4b471f6ca0c9d795bbdf90c444f43"
+  "stil.css": "40e83cf37dadc3bda083771880a4073914958b86ce9fcd1944f9b55848b142a0",
+  "uyg.js": "8b003a7cbddc7c158d42105fe4884a98b6909e015c59b48d016c791e5ef256ef"
  },
- "enAzKopru": 4,
- "surum": 4,
+ "enAzKopru": 5,
+ "surum": 5,
  "uygulama": "tarayici"
 }
