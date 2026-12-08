@@ -1,7 +1,7 @@
 {
- "kod": 190,
- "ad": "1.9.0",
+ "kod": 191,
+ "ad": "1.9.1",
  "apk": "TatliYansit.apk",
- "sha256": "3d8b69dd121621a3414beb669617c75a95ea0fc89edc211170fb9e31f9397a6b",
- "not": "Telefon artık TV kumandası: listede TV'nin altındaki 'Kumanda olarak kullan'. İlk seferde TV ekranındaki kod yazılır."
+ "sha256": "fd5df2b04770fdddc59033c1ba6165e6827663b1176ff45efe0c75a336dad69a",
+ "not": "Oynarken başka video/fotoğraf göndermek için durdurmak gerekmez: karttaki 'Başka video / fotoğraf gönder'."
 }
