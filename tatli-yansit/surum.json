@@ -1,7 +1,7 @@
 {
- "kod": 193,
- "ad": "1.9.3",
+ "kod": 194,
+ "ad": "1.9.4",
  "apk": "TatliYansit.apk",
- "sha256": "274e4a166221080806c36a3a9f02be4fc6715344c1036f641fc0ef00b74472c7",
- "not": "TV videoda takılı kalırsa kart nedenini yazar (Wi-Fi mi, TV'nin oynatıcısı mı)."
+ "sha256": "b9ceb64e68cd0e32612c90764d08c320ff3b003b4019c3ea31cd440294a0ea31",
+ "not": "Takılınca kart artık nedenini yazıyor; web videosunda uygulamanın kapanması düzeltildi."
 }
