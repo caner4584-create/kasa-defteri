@@ -1,7 +1,7 @@
 {
- "kod": 192,
- "ad": "1.9.2",
+ "kod": 193,
+ "ad": "1.9.3",
  "apk": "TatliYansit.apk",
- "sha256": "0856efa81f024257fcc3aadf21ee8c85303f44d582adafc3c4029e30c579c622",
- "not": "Video takılırsa nedenini ölçer ve kartta yazar (Wi-Fi mi, TV mi); Wi-Fi güç tasarrufu kapatılır."
+ "sha256": "274e4a166221080806c36a3a9f02be4fc6715344c1036f641fc0ef00b74472c7",
+ "not": "TV videoda takılı kalırsa kart nedenini yazar (Wi-Fi mi, TV'nin oynatıcısı mı)."
 }
