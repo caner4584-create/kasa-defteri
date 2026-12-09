@@ -1,7 +1,7 @@
 {
- "kod": 191,
- "ad": "1.9.1",
+ "kod": 192,
+ "ad": "1.9.2",
  "apk": "TatliYansit.apk",
- "sha256": "fd5df2b04770fdddc59033c1ba6165e6827663b1176ff45efe0c75a336dad69a",
- "not": "Oynarken başka video/fotoğraf göndermek için durdurmak gerekmez: karttaki 'Başka video / fotoğraf gönder'."
+ "sha256": "0856efa81f024257fcc3aadf21ee8c85303f44d582adafc3c4029e30c579c622",
+ "not": "Video takılırsa nedenini ölçer ve kartta yazar (Wi-Fi mi, TV mi); Wi-Fi güç tasarrufu kapatılır."
 }
