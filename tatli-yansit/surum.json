@@ -1,7 +1,7 @@
 {
- "kod": 194,
- "ad": "1.9.4",
+ "kod": 1100,
+ "ad": "1.10.0",
  "apk": "TatliYansit.apk",
- "sha256": "b9ceb64e68cd0e32612c90764d08c320ff3b003b4019c3ea31cd440294a0ea31",
- "not": "Takılınca kart artık nedenini yazıyor; web videosunda uygulamanın kapanması düzeltildi."
+ "sha256": "79e55dbe5eea94458c4263d78d22f2586d54c41e539fb70281e9543857da1cd4",
+ "not": "Sıraya ekle, tekrar, uyku zamanlayıcısı, slayt süresi ve son gönderilenler."
 }
