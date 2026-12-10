@@ -1,0 +1,850 @@
+"use strict";
+/* Tatlı Cüzdan — veri katmanı: durum, kayıt, hesaplamalar. Arayüz bu dosyada yok (uyg.js). */
+
+// Android'de window.Yerel yerel köprüdür (Kopru.java). Tarayıcıda (sınama) localStorage'a düşer.
+const Y = window.Yerel || {
+  yukle: () => localStorage.getItem("tc") || "",
+  kaydet: s => localStorage.setItem("tc", s),
+  widget() {}, smsModu: () => false, smsIzinVar: () => false, smsTara: () => "[]", metinCoz: () => "[]",
+  izinIste() {}, dosyaKaydet: () => false, dosyaSec() {}, panoOku: () => "", surum: () => "web",
+};
+// Eski bir APK'da olmayan köprü yöntemleri (arayüz güncellemesi APK'dan yeni olabilir): yoksa sessizce geç.
+const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (e) { return undefined; } };
+const ARAYUZ_SURUM = 31;
+
+const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const RENKLER = ["#3DD68C","#6CA8FF","#F5B14C","#FF6B6B","#B58CFF","#4FD1C5","#F78FB3","#C9A27E","#8BD450","#5BC0EB","#FF9F68","#A0A8B6"];
+
+const VARSAYILAN_KATEGORILER = [
+  {id:"market",ad:"Market",tur:"gider",ikon:"i:sepet",renk:"#34C77B",alt:["Gıda","Temizlik","Kişisel bakım","Manav / kasap"]},
+  {id:"yeme",ad:"Yeme-içme",tur:"gider",ikon:"i:catal",renk:"#FF8A4C",alt:["Restoran","Kafe","Paket servis"]},
+  {id:"arac",ad:"Araç",tur:"gider",ikon:"i:araba",renk:"#5B8DEF",alt:["Akaryakıt","Bakım / onarım","Sigorta / kasko","MTV / muayene","Otopark / HGS"]},
+  {id:"ulasim",ad:"Ulaşım",tur:"gider",ikon:"i:otobus",renk:"#22B8C4",alt:["Toplu taşıma","Taksi","Uçak / otobüs"]},
+  {id:"konut",ad:"Konut",tur:"gider",ikon:"i:ev",renk:"#A07CF5",alt:["Kira","Aidat","Tadilat","Mobilya / eşya"]},
+  {id:"fatura",ad:"Faturalar",tur:"gider",ikon:"i:ampul",renk:"#F5A623",alt:["Elektrik","Su","Doğalgaz","İnternet","Telefon"]},
+  {id:"kredi",ad:"Kredi & borç",tur:"gider",ikon:"i:banka",renk:"#EF5B6B",alt:["Konut kredisi","Taşıt kredisi","İhtiyaç kredisi","Kredi kartı borcu","Borç ödeme"]},
+  {id:"dijital",ad:"Dijital & abonelik",tur:"gider",ikon:"i:telefon",renk:"#7C6CF2",alt:["Uygulama / oyun","Yayın (dizi, müzik)","Yazılım / bulut"]},
+  {id:"alisveris",ad:"Alışveriş",tur:"gider",ikon:"i:canta",renk:"#EC5C9A",alt:["Elektronik","Ev eşyası","İnternet alışverişi"]},
+  {id:"giyim",ad:"Giyim",tur:"gider",ikon:"i:tisort",renk:"#C76BE0",alt:["Kıyafet","Ayakkabı","Aksesuar"]},
+  {id:"saglik",ad:"Sağlık",tur:"gider",ikon:"i:saglik",renk:"#2FBFA5",alt:["Doktor / hastane","İlaç / eczane","Sigorta"]},
+  {id:"egitim",ad:"Eğitim",tur:"gider",ikon:"i:mezun",renk:"#3CA4E8",alt:["Okul","Kurs","Kitap / kırtasiye"]},
+  {id:"cocuk",ad:"Çocuk",tur:"gider",ikon:"i:cocuk",renk:"#F2743E",alt:["Harçlık","Oyuncak","Okul gideri"]},
+  {id:"eglence",ad:"Eğlence",tur:"gider",ikon:"i:film",renk:"#E0B341",alt:["Sinema / etkinlik","Tatil","Hobi","Maç"]},
+  {id:"hediye",ad:"Hediye & bağış",tur:"gider",ikon:"i:hediye",renk:"#B08968",alt:["Hediye","Bağış","Düğün / özel gün"]},
+  {id:"vergi",ad:"Vergi & resmî",tur:"gider",ikon:"i:fis",renk:"#8D99AE",alt:["Vergi","Harç","Ceza"]},
+  {id:"is",ad:"İş giderleri",tur:"gider",ikon:"i:evrak",renk:"#6C8EAD",alt:["Mal alımı","Personel","Dükkân gideri"]},
+  {id:"diger",ad:"Diğer",tur:"gider",ikon:"i:nokta",renk:"#9AA3B2",alt:[]},
+  {id:"maas",ad:"Maaş",tur:"gelir",ikon:"i:nakit",renk:"#34C77B",alt:[]},
+  {id:"isgelir",ad:"İşletme geliri",tur:"gelir",ikon:"i:dukkan",renk:"#2FBFA5",alt:[]},
+  {id:"kiragelir",ad:"Kira geliri",tur:"gelir",ikon:"i:anahtar",renk:"#F5A623",alt:[]},
+  {id:"yatirim",ad:"Yatırım",tur:"gelir",ikon:"i:artis",renk:"#5B8DEF",alt:["Faiz","Temettü","Alım satım"]},
+  {id:"iade",ad:"İade",tur:"gelir",ikon:"i:iade",renk:"#A07CF5",alt:[]},
+  {id:"digergelir",ad:"Diğer gelir",tur:"gelir",ikon:"i:nokta",renk:"#9AA3B2",alt:[]},
+];
+
+// SMS ayrıştırıcının (Java) kategori adları -> buradaki kategori + alt kategori
+const SMS_KATEGORI = {
+  "Market":["market",""],"Akaryakıt":["arac","Akaryakıt"],"Yeme-içme":["yeme",""],"Alışveriş":["alisveris",""],
+  "Dijital & abonelik":["dijital",""],"Faturalar":["fatura",""],"Ulaşım":["ulasim",""],"Giyim":["giyim",""],
+  "Ev & yapı":["konut","Mobilya / eşya"],"Nakit":["diger",""],"Diğer":["diger",""],
+};
+
+let D = null;                     // bütün durum
+let _kayitZamanlayici = null;
+
+function yeniDurum() {
+  return {
+    v: 1,
+    hesaplar: [
+      {id:"nakit",ad:"Nakit",tur:"nakit",bas:0},
+      {id:"banka",ad:"Banka hesabı",tur:"banka",bas:0},
+      {id:"kart",ad:"Kredi kartı",tur:"kart",bas:0},
+    ],
+    kategoriler: JSON.parse(JSON.stringify(VARSAYILAN_KATEGORILER)),
+    islemler: [], planlar: [], butceler: {}, kurallar: {}, gorulen: {}, sonSms: 0,
+    borclar: [], hedefler: [], ayar: {},
+  };
+}
+
+/**
+ * Kayıt/yedek doğrulama: yapı bozuksa null; değilse temizlenmiş kopya (geçersiz işlemler atılır, sayı gibi
+ * yazılmış tutarlar sayıya çevrilir). Bozuk bir yedek uygulamayı kalıcı olarak açılmaz hâle getirmesin diye.
+ */
+function durumDogrula(y) {
+  if (!y || typeof y !== "object" || Array.isArray(y) || !Array.isArray(y.islemler) || !Array.isArray(y.hesaplar)) return null;
+  const nesne = v => v && typeof v === "object" && !Array.isArray(v), sayi_ = v => typeof v === "string" && v.trim() !== "" ? +v : v;
+  const r = Object.assign({}, y), atilan = {islem: 0};
+  r.hesaplar = y.hesaplar.filter(h => nesne(h) && typeof h.id === "string" && h.id).map(h => Object.assign({}, h, {ad: String(h.ad || "Hesap"), bas: Number.isFinite(+sayi_(h.bas)) ? +sayi_(h.bas) : 0}));
+  if (!r.hesaplar.length) return null;
+  r.islemler = y.islemler.filter(i => {
+    const ok = nesne(i) && typeof i.id === "string" && ["gider", "gelir", "transfer"].includes(i.t) && Number.isFinite(+sayi_(i.tutar)) && +sayi_(i.tutar) >= 0 && Number.isFinite(+sayi_(i.zaman)) && typeof i.hesap === "string";
+    if (!ok) atilan.islem++; return ok;
+  }).map(i => Object.assign({}, i, {tutar: +sayi_(i.tutar), zaman: +sayi_(i.zaman)}));
+  for (const k of ["kategoriler", "planlar", "borclar", "hedefler"]) r[k] = Array.isArray(y[k]) ? y[k].filter(nesne) : undefined;
+  for (const k of ["ayar", "gorulen", "kurallar", "butceler"]) r[k] = nesne(y[k]) ? y[k] : undefined;
+  if (r.butceler) for (const k of Object.keys(r.butceler)) if (!Number.isFinite(+r.butceler[k])) delete r.butceler[k]; else r.butceler[k] = +r.butceler[k];
+  delete r._bozuk;
+  r._atilan = atilan.islem;
+  return r;
+}
+let _bozuk = false;     // kayıt okunamadıysa: bu oturumda üstüne boş kayıt yazılmaz (eski dosya korunur)
+function yukle() {
+  let ham = "", d = null;
+  try { ham = Y.yukle() || ""; } catch (e) {}
+  try { d = ham ? durumDogrula(JSON.parse(ham)) : yeniDurum(); } catch (e) { d = null; }
+  if (!d && typeof Y.yukleOnceki === "function") { try { d = durumDogrula(JSON.parse(Y.yukleOnceki() || "null")); } catch (e) { d = null; } }
+  if (!d) { d = yeniDurum(); _bozuk = !!ham; }
+  D = d; delete D._atilan; delete D._bozuk;
+  for (const [k, v] of Object.entries(yeniDurum())) if (D[k] === undefined) D[k] = v;
+  tasarimGocu();
+  // Arayüz 24: Vodafone Pay de varsayılan olarak okunur (kullanıcı isteği); liste önceden değiştirildiyse bir kez eklenir.
+  if (!D.ayar.vfAcildi) { if (D.ayar.kaynaklar) D.ayar.kaynaklar["Vodafone Pay"] = true; D.ayar.vfAcildi = 1; }
+}
+
+// Arayüz 3: emoji yerine çizgi simgeler ve kategori renkleri. Kullanıcının kendi seçtiği emojiye dokunulmaz.
+const ESKI_IKONLAR = {"market": "🛒", "yeme": "🍽️", "arac": "🚗", "ulasim": "🚌", "konut": "🏠", "fatura": "💡", "kredi": "🏦", "dijital": "📱", "alisveris": "🛍️", "giyim": "👕", "saglik": "🩺", "egitim": "🎓", "cocuk": "🧒", "eglence": "🎬", "hediye": "🎁", "vergi": "🧾", "is": "💼", "diger": "•", "maas": "💰", "isgelir": "🏪", "kiragelir": "🔑", "yatirim": "📈", "iade": "↩️", "digergelir": "•"};
+function tasarimGocu() {
+  if ((D.ayar.tasarim || 0) >= 3) return;
+  D.kategoriler.forEach((k, j) => {
+    const v = VARSAYILAN_KATEGORILER.find(x => x.id === k.id);
+    if (v && k.ikon === ESKI_IKONLAR[k.id]) k.ikon = v.ikon;
+    if (!k.renk) k.renk = v ? v.renk : KAT_RENKLERI[j % KAT_RENKLERI.length];
+  });
+  D.ayar.tasarim = 3;
+}
+
+function kaydet() {
+  clearTimeout(_kayitZamanlayici);
+  _kayitZamanlayici = setTimeout(simdiKaydet, 150);
+}
+function simdiKaydet() {
+  clearTimeout(_kayitZamanlayici);
+  if (_bozuk) return;     // okunamayan kaydın üstüne boş durum yazılmasın; geri yükleme ya da "sıfırdan başla" ile kalkar
+  try { Y.kaydet(JSON.stringify(D)); } catch (e) {}
+  try { Y.widget(JSON.stringify(widgetOzeti())); } catch (e) {}
+  yerel("hatirlat", JSON.stringify(D.ayar.hatirlat ? hatirlatmaListesi() : []));
+  yerel("haftalik", D.ayar.haftalik ? JSON.stringify(haftalikPaket()) : "");
+}
+
+// ---- yardımcılar ----
+const kimlik = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ayAnahtar = d => { d = new Date(d); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+const ayAdi = k => AYLAR[+k.slice(5) - 1] + " " + k.slice(0, 4);
+const ayKaydir = (k, n) => { const d = new Date(+k.slice(0, 4), +k.slice(5) - 1 + n, 1); return ayAnahtar(d); };
+const aydakiGun = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate();
+const gunAnahtar = t => { const d = new Date(t); return ayAnahtar(d) + "-" + String(d.getDate()).padStart(2, "0"); };
+const _pf = new Intl.NumberFormat("tr-TR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const _kf = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 0});
+const para = n => _pf.format(Math.abs(n) < 0.005 ? 0 : n) + " ₺";
+const kisa = n => _kf.format(Math.round(n)) + " ₺";
+function sayi(s) {                // "1.234,56" · "1234.56" · "1.500" -> sayı
+  s = String(s == null ? "" : s).trim().replace(/[\s₺]/g, "");
+  if (!s) return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if ((s.match(/\./g) || []).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, "");
+  return /^\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN;
+}
+const kat = id => D.kategoriler.find(k => k.id === id) || {id, ad: "Silinmiş kategori", ikon: "•", tur: "gider", alt: []};
+const hesap = id => D.hesaplar.find(h => h.id === id) || {id, ad: "Silinmiş hesap", tur: "nakit", bas: 0};
+const katRenk = id => kat(id).renk || RENKLER[Math.max(0, D.kategoriler.filter(k => k.tur === kat(id).tur).findIndex(k => k.id === id)) % RENKLER.length];
+const HESAP_IKON = {nakit: "nakit", banka: "banka", kart: "kart", dijital: "telefon"};
+const HESAP_RENK = {nakit: "#34C77B", banka: "#5B8DEF", kart: "#EF5B6B", dijital: "#A07CF5"};
+const HESAP_TUR_AD = {nakit: "Nakit", banka: "Banka hesabı (havale / EFT)", kart: "Kredi kartı", dijital: "Dijital cüzdan / mobil ödeme"};
+
+// ---- işlemler ----
+function islemEkle(i) {
+  i.id = i.id || kimlik();
+  D.islemler.push(i);
+  kaydet();
+  return i;
+}
+function islemSil(id) {
+  D.islemler = D.islemler.filter(i => i.id !== id);
+  kaydet();
+}
+const ayIslemleri = k => D.islemler.filter(i => ayAnahtar(i.zaman) === k);
+const tlMi = i => !i.pb || i.pb === "TL";
+
+function ayOzeti(k) {
+  let gelir = 0, gider = 0;
+  for (const i of ayIslemleri(k)) {
+    if (!tlMi(i)) continue;
+    if (i.t === "gelir") gelir += i.tutar; else if (i.t === "gider") gider += i.tutar;
+  }
+  return {gelir, gider, net: gelir - gider};
+}
+
+/**
+ * Hesap bakiyesi. İleri tarihli işlemler (taksitler) yalnızca kredi kartında sayılır: kartın
+ * borcu bütün taksitleri kapsar; banka ve nakitte henüz gerçekleşmemiş işlem bakiyeyi değiştirmez.
+ */
+/** Kartın bugüne kadarki borcu (ileri tarihli taksitler hariç); ekstre kesim günü tanımsızken ödeme önerisi için. */
+function kartBakiyeBugun(id) {
+  const h = hesap(id), sinir = Date.now() + 60000; let b = +h.bas || 0;
+  for (const i of D.islemler) { if (!tlMi(i) || i.zaman > sinir) continue;
+    if (i.t === "gelir" && i.hesap === id) b += i.tutar; else if (i.t === "gider" && i.hesap === id) b -= i.tutar;
+    else if (i.t === "transfer") { if (i.hesap === id) b -= i.tutar; if (i.hedef === id) b += i.tutar; } }
+  return b;
+}
+function hesapBakiye(id, simdi) {
+  const h = hesap(id), sinir = h.tur === "kart" ? Infinity : (simdi || Date.now()) + 60000;
+  let b = +h.bas || 0;
+  for (const i of D.islemler) {
+    if (!tlMi(i) || i.zaman > sinir) continue;
+    if (i.t === "gelir" && i.hesap === id) b += i.tutar;
+    else if (i.t === "gider" && i.hesap === id) b -= i.tutar;
+    else if (i.t === "transfer") { if (i.hesap === id) b -= i.tutar; if (i.hedef === id) b += i.tutar; }
+  }
+  return b;
+}
+const toplamVarlik = () => D.hesaplar.reduce((t, h) => t + hesapBakiye(h.id), 0);
+
+/** Kategori dökümü: [{id, tutar, alt:{ad:tutar}}], büyükten küçüğe. */
+function kategoriDokumu(islemler, tur) {
+  const m = {};
+  for (const i of islemler) {
+    if (i.t !== tur || !tlMi(i)) continue;
+    const o = m[i.kat] || (m[i.kat] = {id: i.kat, tutar: 0, alt: {}});
+    o.tutar += i.tutar;
+    const a = i.alt || "Genel";
+    o.alt[a] = (o.alt[a] || 0) + i.tutar;
+  }
+  return Object.values(m).filter(o => o.tutar > 0.004).sort((a, b) => b.tutar - a.tutar);
+}
+
+// ---- planlı ödemeler (sabit giderler / gelirler) ----
+const planAktifMi = (p, k) => p.aktif !== false && p.bas <= k && (!p.bitis || k <= p.bitis) && !(p.atla && p.atla[k]);   // atla: o ay ödeme yok
+const planOdemesi = (p, k) => D.islemler.find(i => i.planId === p.id && i.planAy === k);
+function planVade(p, k) { return new Date(+k.slice(0, 4), +k.slice(5) - 1, Math.min(p.gun, aydakiGun(k)), 12).getTime(); }
+/** Taksitli planda kaçıncı taksit: {sira, toplam} ya da null. */
+function planTaksit(p, k) {
+  if (!p.bitis) return null;
+  const fark = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
+  return {sira: fark(p.bas, k) + 1, toplam: fark(p.bas, p.bitis) + 1};
+}
+/** Bir ayın plan durumu: [{p, vade, odeme, durum:'odendi'|'gecikti'|'bekliyor', kalanGun}] vade sırasıyla. */
+function ayPlanlari(k, simdi) {
+  simdi = simdi || Date.now();
+  const bugun = new Date(simdi); bugun.setHours(0, 0, 0, 0);
+  return D.planlar.filter(p => planAktifMi(p, k)).map(p => {
+    const vade = planVade(p, k), odeme = planOdemesi(p, k);
+    const kalanGun = Math.round((new Date(vade).setHours(0, 0, 0, 0) - bugun.getTime()) / 86400000);
+    return {p, vade, odeme, kalanGun, durum: odeme ? "odendi" : kalanGun < 0 ? "gecikti" : "bekliyor"};
+  }).sort((a, b) => a.vade - b.vade);
+}
+function planOde(p, k, tutar, zaman) {
+  return islemEkle({t: p.t, tutar, kat: p.kat, alt: p.alt || "", hesap: p.hesap, zaman: zaman || Date.now(),
+                    not: p.ad, isyeri: p.ad, kaynak: "plan", planId: p.id, planAy: k});
+}
+
+// ---- bütçe ----
+/** [{id, limit, harcanan, oran}] — id "_toplam" bütün giderlerin bütçesidir. */
+function butceDurumu(k) {
+  const dokum = kategoriDokumu(ayIslemleri(k), "gider");
+  const toplam = dokum.reduce((t, o) => t + o.tutar, 0);
+  const onceki = D.ayar.butceDevret ? butceHarcanan(ayKaydir(k, -1)) : null;
+  return Object.entries(D.butceler).filter(([, l]) => l > 0).map(([id, temel]) => {
+    const harcanan = id === "_toplam" ? toplam : (dokum.find(o => o.id === id) || {tutar: 0}).tutar;
+    // devir: geçen ay harcanmayan kısım bu aya eklenir (yalnız bir ay; zincirleme birikmez, aşım düşülmez)
+    const devir = onceki ? Math.max(0, temel - (onceki[id] || 0)) : 0, limit = temel + devir;
+    return {id, limit, temel, devir, harcanan, oran: harcanan / limit};
+  }).sort((a, b) => (a.id === "_toplam" ? -1 : b.id === "_toplam" ? 1 : b.oran - a.oran));
+}
+
+/** Bir ayın bütçe kalemlerine göre harcaması: {_toplam, katId…}. O ayda hiç işlem yoksa null (kurulumdan önceki ay devretmesin). */
+function butceHarcanan(k) {
+  const il = ayIslemleri(k); if (!il.length) return null;
+  const dokum = kategoriDokumu(il, "gider"), r = {_toplam: dokum.reduce((t, o) => t + o.tutar, 0)};
+  for (const o of dokum) r[o.id] = o.tutar;
+  return r;
+}
+/**
+ * Haftalık bakış (yalnız bu ay): toplam bütçenin (devir dahil) bu ayın günlerine düşen haftalık payı ile bu hafta
+ * (pazartesiden bugüne, ay içinde) yapılan gider. Toplam bütçe yoksa null.
+ */
+function haftalikButce(simdi) {
+  simdi = simdi || Date.now();
+  const k = ayAnahtar(simdi), tb = butceDurumu(k).find(b => b.id === "_toplam"); if (!tb) return null;
+  const d = new Date(simdi), pzt = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
+  const ayBasi = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), bas = Math.max(pzt, ayBasi);
+  const gunSay = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - bas) / 864e5) + 1;
+  let harcanan = 0; for (const i of ayIslemleri(k)) if (i.t === "gider" && tlMi(i) && i.zaman >= bas && i.zaman <= simdi) harcanan += i.tutar;
+  const ayGun = aydakiGun(k), haftaGun = Math.min(7, Math.round((Math.min(pzt + 7 * 864e5, new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime()) - bas) / 864e5));
+  const pay = tb.limit / ayGun * haftaGun;
+  return {pay, harcanan, kalan: pay - harcanan, gunSay, haftaGun, oran: pay > 0 ? harcanan / pay : 0};
+}
+
+// ---- analiz ----
+/** Son n ayın gelir/gider dizisi (eskiden yeniye). */
+function aylikSeri(k, n) {
+  const r = [];
+  for (let j = n - 1; j >= 0; j--) { const a = ayKaydir(k, -j); r.push({ay: a, ...ayOzeti(a)}); }
+  return r;
+}
+/** Ay içi birikimli günlük gider: uzunluk = aydaki gün; gelecekteki günler null. */
+function birikimli(k, simdi) {
+  const n = aydakiGun(k), gunluk = new Array(n).fill(0);
+  for (const i of ayIslemleri(k)) if (i.t === "gider" && tlMi(i)) gunluk[new Date(i.zaman).getDate() - 1] += i.tutar;
+  const buAy = ayAnahtar(simdi || Date.now()), bugun = new Date(simdi || Date.now()).getDate();
+  let t = 0;
+  return gunluk.map((g, j) => (k > buAy || (k === buAy && j + 1 > bugun)) ? null : (t += g));
+}
+/** Ay sonu tahmini: bugüne kadarki değişken harcamanın günlük hızı + ödenmemiş planlı giderler. */
+function aySonuTahmini(k, simdi) {
+  simdi = simdi || Date.now();
+  if (ayAnahtar(simdi) !== k) return null;
+  const gun = new Date(simdi).getDate(), n = aydakiGun(k);
+  let degisken = 0, sabit = 0;
+  // taksitler ve sabit ödemeler hıza katılmaz (bilinen tutar); bugünden sonraya tarihli kayıt da değişken sayılmaz
+  for (const i of ayIslemleri(k)) if (i.t === "gider" && tlMi(i)) { if (i.planId || i.taksit || i.grup) sabit += i.tutar; else if (i.zaman <= simdi) degisken += i.tutar; }
+  const bekleyen = ayPlanlari(k, simdi).filter(x => x.durum !== "odendi" && x.p.t === "gider").reduce((t, x) => t + x.p.tutar, 0);
+  return {tahmin: sabit + bekleyen + degisken / gun * n, degisken, sabit, bekleyen, gunluk: degisken / gun};
+}
+/**
+ * Bugün harcanabilir tutar (yalnızca içinde bulunulan ay). Toplam bütçe varsa ona, yoksa bu ayın gelirine göre:
+ * kalan = sınır − şimdiye kadarki gider − ödenmemiş sabit giderler; günlük = kalan / kalan gün (bugün dahil).
+ */
+function harcanabilir(k, simdi) {
+  simdi = simdi || Date.now();
+  if (ayAnahtar(simdi) !== k) return null;
+  const tb = butceDurumu(k).find(b => b.id === "_toplam");
+  const o = ayOzeti(k), butce = tb ? tb.limit : 0, sinir = butce || o.gelir;
+  if (!(sinir > 0)) return null;
+  const bekleyen = ayPlanlari(k, simdi).filter(x => x.durum !== "odendi" && x.p.t === "gider").reduce((t, x) => t + x.p.tutar, 0);
+  const kalanGun = aydakiGun(k) - new Date(simdi).getDate() + 1, kalan = sinir - o.gider - bekleyen;
+  return {kalan, kalanGun, gunluk: kalan / kalanGun, bekleyen, kaynak: butce ? "butce" : "gelir"};
+}
+
+/** Kredi kartının gelecek aylara düşen taksitleri: [{ay, tutar, adet}] */
+function gelecekTaksitler(hesapId, simdi) {
+  const buAy = ayAnahtar(simdi || Date.now()), m = {};
+  for (const i of D.islemler) { if (i.hesap !== hesapId || i.t !== "gider" || !i.taksit || !tlMi(i)) continue; const a = ayAnahtar(i.zaman); if (a <= buAy) continue; const o = m[a] || (m[a] = {ay: a, tutar: 0, adet: 0}); o.tutar += i.tutar; o.adet++; }
+  return Object.values(m).sort((a, b) => a.ay < b.ay ? -1 : 1);
+}
+
+/** Geçmişten her ay tekrarlayan ödemeleri bulur (abonelik, fatura): son 4 ayın en az 3'ünde, benzer tutarda. */
+function tekrarlayanlar(simdi) {
+  simdi = simdi || Date.now();
+  const buAy = ayAnahtar(simdi), aylar = [0, 1, 2, 3].map(j => ayKaydir(buAy, -j)), m = {};
+  for (const i of D.islemler) {
+    if (i.t !== "gider" || !tlMi(i) || i.planId || i.grup || i.zaman > simdi) continue;
+    const a = ayAnahtar(i.zaman); if (!aylar.includes(a)) continue;
+    const ad = (i.isyeri || i.not || "").trim(), an = sade(ad); if (an.length < 3) continue;
+    const o = m[an] || (m[an] = {anahtar: an, ad, aylar: {}, l: []});
+    o.aylar[a] = (o.aylar[a] || 0) + 1; o.l.push(i);
+  }
+  const planAdlari = D.planlar.map(p => sade(p.ad)), gizli = D.ayar.tekrarGizle || {};
+  return Object.values(m).filter(o => {
+    const n = Object.keys(o.aylar).length, t = o.l.map(i => i.tutar);
+    return n >= 3 && o.l.length <= n + 1 && Math.max(...t) / Math.min(...t) <= 1.4 && !gizli[o.anahtar] && !planAdlari.some(p => p.includes(o.anahtar) || o.anahtar.includes(p));
+  }).map(o => { const son = o.l.sort((a, b) => b.zaman - a.zaman)[0], gunler = o.l.map(i => new Date(i.zaman).getDate()).sort((a, b) => a - b);
+    return {anahtar: o.anahtar, ad: o.ad, tutar: son.tutar, gun: gunler[Math.floor(gunler.length / 2)], kat: son.kat, alt: son.alt || "", hesap: son.hesap, ay: Object.keys(o.aylar).length};
+  }).sort((a, b) => b.tutar - a.tutar);
+}
+
+/** Son n ayın ay sonu toplam varlığı (bugünkü bakiyeden geriye doğru). */
+function varlikSerisi(n, simdi) {
+  simdi = simdi || Date.now();
+  const buAy = ayAnahtar(simdi), bugun = toplamVarlik(), r = [];
+  const sayilan = D.islemler.filter(i => tlMi(i) && i.t !== "transfer" && (i.zaman <= simdi + 60000 || hesap(i.hesap).tur === "kart"));
+  for (let j = n - 1; j >= 0; j--) {
+    const a = ayKaydir(buAy, -j), son = j === 0 ? Infinity : new Date(+a.slice(0, 4), +a.slice(5), 1).getTime() - 1;
+    let v = bugun; for (const i of sayilan) if (i.zaman > son) v -= i.t === "gelir" ? i.tutar : -i.tutar;
+    r.push({ay: a, deger: v});
+  }
+  return r;
+}
+
+/** Özet ekranındaki tespitler: [{ikon, renk, metin, eylem, veri}] */
+function icgoruler(k, simdi) {
+  simdi = simdi || Date.now();
+  const r = [], buAy = ayAnahtar(simdi), guncel = k === buAy, gun = guncel ? new Date(simdi).getDate() : 31;
+  const il = ayIslemleri(k), onceki = ayIslemleri(ayKaydir(k, -1)), o = ayOzeti(k);
+  const top = l => { const m = {}; for (const i of l) if (i.t === "gider" && tlMi(i) && new Date(i.zaman).getDate() <= gun) m[i.kat] = (m[i.kat] || 0) + i.tutar; return m; };
+  const b = top(il), g = top(onceki);
+  for (const x of butceDurumu(k)) if (x.oran >= .8) r.push({ikon: "hedef", renk: x.oran >= 1 ? "#EF5B6B" : "#F5A623", eylem: "butceler",
+    metin: `<b>${x.id === "_toplam" ? "Toplam" : e(kat(x.id).ad)}</b> bütçesi${x.oran >= 1 ? " " + kisa(x.harcanan - x.limit) + " aşıldı" : "nin %" + Math.round(x.oran * 100) + "'i doldu"}.`});
+  if (guncel) for (const h of D.hesaplar) { if (h.tur !== "kart") continue; const d = kartDurumu(h, simdi);
+    if (d.sonOdeme && d.ekstre > 0.5 && d.kalanGun >= 0 && d.kalanGun <= 3) r.push({ikon: "kart", renk: "#EF5B6B", eylem: "kartode", veri: h.id,
+      metin: `<b>${e(h.ad)}</b> son ödemesi (${kisa(d.ekstre)}) ${d.kalanGun === 0 ? "bugün" : d.kalanGun + " gün sonra"}. Borcu ödeyince dokun, kart borcu kapansın.`}); }
+  for (const p of D.planlar) if (p.yeniTutar > 0 && p.aktif !== false) r.push({ikon: p.yeniTutar > p.tutar ? "artis" : "asagi", renk: p.yeniTutar > p.tutar ? "#EF5B6B" : "#34C77B", eylem: "planfiyat", veri: p.id,
+    metin: `<b>${e(p.ad)}</b> ${para(p.tutar)} iken ${para(p.yeniTutar)} olmuş (${p.yeniTutar > p.tutar ? "+" : "−"}%${Math.round(Math.abs(p.yeniTutar / p.tutar - 1) * 100)}). Sabit ödemeyi güncellemek için dokun.`});
+  if (guncel) for (const x of ayPlanlari(k, simdi)) if (x.durum !== "odendi" && x.p.t === "gider" && x.kalanGun <= 3) r.push({ikon: "takvim", renk: x.kalanGun < 0 ? "#EF5B6B" : "#5B8DEF", eylem: "sekme", veri: "planli",
+    metin: `<b>${e(x.p.ad)}</b> (${kisa(x.p.tutar)}) ${x.kalanGun < 0 ? -x.kalanGun + " gün gecikti" : x.kalanGun === 0 ? "bugün ödenecek" : x.kalanGun + " gün sonra"}.`});
+  const artis = Object.keys(b).map(id => ({id, bu: b[id], on: g[id] || 0})).filter(x => x.on > 0 && x.bu - x.on >= 300 && x.bu / x.on >= 1.25).sort((x, y) => (y.bu - y.on) - (x.bu - x.on))[0];
+  if (artis) r.push({ikon: "artis", renk: "#EF5B6B", eylem: "katdetay", veri: artis.id, metin: `<b>${e(kat(artis.id).ad)}</b> harcaman geçen ayın aynı dönemine göre %${Math.round((artis.bu / artis.on - 1) * 100)} arttı (${kisa(artis.on)} → ${kisa(artis.bu)}).`});
+  const azalis = Object.keys(g).map(id => ({id, bu: b[id] || 0, on: g[id]})).filter(x => x.on - x.bu >= 300 && x.bu / x.on <= .75 && x.bu > 0).sort((x, y) => (y.on - y.bu) - (x.on - x.bu))[0];
+  if (azalis) r.push({ikon: "asagi", renk: "#34C77B", eylem: "katdetay", veri: azalis.id, metin: `<b>${e(kat(azalis.id).ad)}</b> harcaman geçen ayın aynı dönemine göre %${Math.round((1 - azalis.bu / azalis.on) * 100)} azaldı.`});
+  const th = guncel ? aySonuTahmini(k) : null, gecen = ayOzeti(ayKaydir(k, -1)).gider;
+  if (th && gecen > 0 && th.degisken > 0 && new Date(simdi).getDate() >= 5 && Math.abs(th.tahmin / gecen - 1) >= .1) r.push({ikon: "grafik", renk: th.tahmin > gecen ? "#F5A623" : "#34C77B", eylem: "sekme", veri: "analiz",
+    metin: `Bu hızla ay sonu giderin <b>${kisa(th.tahmin)}</b> olur; geçen aydan %${Math.round(Math.abs(th.tahmin / gecen - 1) * 100)} ${th.tahmin > gecen ? "fazla" : "az"}.`});
+  if (o.gelir > 0 && !guncel) r.push({ikon: "para", renk: o.net >= 0 ? "#34C77B" : "#EF5B6B", eylem: "sekme", veri: "analiz", metin: o.net >= 0 ? `Gelirinin <b>%${Math.round(o.net / o.gelir * 100)}</b>'ini biriktirdin (${kisa(o.net)}).` : `Gelirinden <b>${kisa(-o.net)}</b> fazla harcadın.`});
+  if (guncel) { const t = tekrarlayanlar(simdi)[0]; if (t) r.push({ikon: "yenile", renk: "#A07CF5", eylem: "sekme", veri: "planli", metin: `<b>${e(t.ad)}</b> her ay tekrarlıyor (≈${kisa(t.tutar)}). Sabit ödemelere ekleyebilirsin.`}); }
+  return r.slice(0, 5);
+}
+
+/** Hedefe tarih konmuşsa: {ay, aylik} (kalan ay ve ayda biriktirilmesi gereken); süresi geçtiyse {gecti:true}. */
+function hedefPlani(h, simdi) {
+  const kalan = h.hedef - h.biriken;
+  if (!h.tarih || kalan <= 0) return null;
+  const gun = (h.tarih - (simdi || Date.now())) / 86400000;
+  if (gun < 0) return {gecti: true, kalan};
+  const ay = Math.max(1, Math.ceil(gun / 30.44));
+  return {ay, aylik: kalan / ay, kalan};
+}
+
+/** Geçen ayın özeti (aylık rapor kartı için). Geçen ayda hiç işlem yoksa null. */
+function ayRaporu(k) {
+  const il = ayIslemleri(k); if (!il.length) return null;
+  const o = ayOzeti(k), on = ayOzeti(ayKaydir(k, -1)), d = kategoriDokumu(il, "gider");
+  const bt = butceDurumu(k), asan = bt.filter(x => x.oran > 1);
+  return {ay: k, o, degisim: on.gider > 0 ? Math.round((o.gider / on.gider - 1) * 100) : null, ilk: d.slice(0, 3), butceSay: bt.length, asan};
+}
+
+/**
+ * İçinde bulunulan haftanın (pazartesiden bugüne) gider özeti. Pazartesi sabahı bildirim olarak gösterilir;
+ * {hafta: haftanın pazartesisi "yyyy-aa-gg", baslik, metin}.
+ */
+function haftaOzeti(simdi) {
+  simdi = simdi || Date.now();
+  const d = new Date(simdi); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  const bas = d.getTime(), onceki = bas - 7 * 86400000, ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const g = D.islemler.filter(i => i.t === "gider" && tlMi(i) && i.zaman >= bas && i.zaman <= simdi);
+  const top = g.reduce((t, i) => t + i.tutar, 0), ot = D.islemler.filter(i => i.t === "gider" && tlMi(i) && i.zaman >= onceki && i.zaman < bas).reduce((t, i) => t + i.tutar, 0);
+  const dk = kategoriDokumu(g, "gider")[0];
+  return {hafta: ymd, baslik: g.length ? "Geçen hafta " + kisa(top) + " harcadın" : "Geçen hafta harcama kaydı yok",
+          metin: g.length ? g.length + " gider" + (dk ? " · en çok " + kat(dk.id).ad + " " + kisa(dk.tutar) : "") + (ot > 0 ? " · önceki haftaya göre %" + Math.abs(Math.round((top / ot - 1) * 100)) + (top > ot ? " fazla" : " az") : "") : "Uygulamayı açıp harcamalarını gözden geçirebilirsin."};
+}
+
+/**
+ * Pazartesi bildirimi için: bu haftanın (şimdiye kadarki) özeti + "onceki": tamamlanmış geçen hafta. Pazartesi sabahı
+ * uygulama o hafta hiç açılmadıysa elde yalnız yarım hafta olur; metne ne zamana kadar kayıtlı olduğu yazılır.
+ */
+function haftalikPaket(simdi) {
+  simdi = simdi || Date.now();
+  const o = haftaOzeti(simdi), d = new Date(simdi), gun = (d.getDay() + 6) % 7;
+  if (gun < 6) o.metin += " (" + ["pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"][gun] + " gününe kadar kayıtlı)";
+  const pzt = new Date(d.getFullYear(), d.getMonth(), d.getDate() - gun).getTime();
+  o.onceki = haftaOzeti(pzt - 1);       // geçen pazar 23:59:59 itibarıyla: geçen haftanın tamamı
+  return o;
+}
+
+// ---- abonelikler ve etiketler ----
+/** Sabit ödeme abonelik mi: kullanıcı işaretlediyse o, değilse "Dijital & abonelik" kategorisindekiler. */
+const aboneMi = p => p.t === "gider" && (p.abone != null ? !!p.abone : p.kat === "dijital");
+/** Aboneliğin bir sonraki çekim tarihi (ms); bitmiş ya da durdurulmuşsa 0. */
+function sonrakiCekim(p, simdi) {
+  simdi = simdi || Date.now();
+  let k = ayAnahtar(simdi);
+  for (let j = 0; j < 3; j++, k = ayKaydir(k, 1)) {
+    if (!planAktifMi(p, k)) continue;
+    const v = planVade(p, k);
+    if (!planOdemesi(p, k) && v >= simdi - 86400000) return v;
+  }
+  return 0;
+}
+function abonelikOzeti() {
+  const l = D.planlar.filter(p => aboneMi(p) && p.aktif !== false && !(p.bitis && p.bitis < ayAnahtar(Date.now())));
+  return {l, aylik: l.reduce((t, p) => t + p.tutar, 0)};
+}
+const etiketCoz = s => [...new Set(String(s || "").split(/[,#]/).map(x => x.trim().toLocaleLowerCase("tr")).filter(Boolean))].slice(0, 6);
+/** Kullanılan etiketler: [{ad, adet, gider}] — en çok kullanılandan aza. */
+function tumEtiketler() {
+  const m = {};
+  for (const i of D.islemler) for (const t of i.etiket || []) { const o = m[t] || (m[t] = {ad: t, adet: 0, gider: 0}); o.adet++; if (i.t === "gider" && tlMi(i)) o.gider += i.tutar; }
+  return Object.values(m).sort((a, b) => b.adet - a.adet);
+}
+
+/** Bütçe önerisi: son üç tam ayın kategori ortalaması, yukarı doğru 100'e yuvarlanmış. {_toplam, katId: tutar} */
+function butceOnerisi(simdi) {
+  const buAy = ayAnahtar(simdi || Date.now()), top = {}, r = {}; let aySay = 0, genel = 0;
+  for (let j = 1; j <= 3; j++) { const d = kategoriDokumu(ayIslemleri(ayKaydir(buAy, -j)), "gider"); if (!d.length) continue; aySay++; for (const x of d) { top[x.id] = (top[x.id] || 0) + x.tutar; genel += x.tutar; } }
+  if (!aySay) return r;
+  const yuvarla = v => Math.ceil(v / 100) * 100;
+  for (const [id, t] of Object.entries(top)) if (t / aySay >= 100) r[id] = yuvarla(t / aySay);
+  r._toplam = yuvarla(genel / aySay);
+  return r;
+}
+
+function isyeriDokumu(islemler, adet) {
+  const m = {};
+  for (const i of islemler) {
+    if (i.t !== "gider" || !tlMi(i)) continue;
+    const ad = (i.isyeri || i.not || "").trim();
+    if (!ad) continue;
+    const o = m[sade(ad)] || (m[sade(ad)] = {ad, tutar: 0, adet: 0});
+    o.tutar += i.tutar; o.adet++;
+  }
+  return Object.values(m).sort((a, b) => b.tutar - a.tutar).slice(0, adet || 8);
+}
+
+// ---- SMS içe aktarma ----
+// Türkçe harfleri sadeleştirir: "Migros" ile "MİGROS" / "MIGROS" aynı anahtara düşer.
+const sade = s => (s || "").replace(/[İIı]/g, "i").replace(/[Şş]/g, "s").replace(/[Ğğ]/g, "g").replace(/[Üü]/g, "u").replace(/[Öö]/g, "o").replace(/[Çç]/g, "c").toLowerCase();
+const isyeriAnahtar = s => sade(s).replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/).filter(w => w && !/^\d+$/.test(w)).slice(0, 2).join(" ");
+
+/** SMS kaynağına göre hesap bulur, yoksa açar ("Garanti BBVA ·4183"). */
+function smsHesabi(s) {
+  const ad = s.kaynak + (s.kart ? " ·" + s.kart : "");
+  let h = D.hesaplar.find(x => x.smsAd === ad || (x.smsAdlar || []).includes(ad));
+  if (!h) {
+    const tur = /vodafone|paycell|papara|tosla|ininal/i.test(s.kaynak) ? "dijital" : "kart";
+    h = {id: kimlik(), ad, tur, bas: 0, smsAd: ad};
+    D.hesaplar.push(h);
+  }
+  return h.id;
+}
+
+/** Java ayrıştırıcının verdiği kayıtları işlemlere çevirir. Döner: eklenen sayısı. */
+/**
+ * Dövizli harcamayı (USD/EUR/GBP abonelik vb.) Daha → Döviz kurları'ndaki kurla TL'ye çevirir ki toplamlara girsin.
+ * Asıl tutar i.doviz içinde saklanır. Kur tanımlı değilse işlem dövizli kalır (toplamlara girmez).
+ */
+function dovizCevir(i) {
+  const kur = i && i.pb && i.pb !== "TL" ? +((D.ayar.kur || {})[i.pb]) : 0;
+  if (!(kur > 0)) return false;
+  i.doviz = {tutar: i.tutar, pb: i.pb, kur};
+  i.tutar = Math.round(i.tutar * kur * 100) / 100; i.pb = "TL";
+  return true;
+}
+const dovizBekleyen = () => D.islemler.filter(i => !tlMi(i));
+
+/** EFT, havale, FAST gibi hesaplar arası para hareketi mi? Bunlar bilerek deftere yazılmaz: yalnızca kart harcaması ve nakit çekim okunur. */
+const transferMetni = g => /(^|[^a-z])(eft|havale|virman|iban)([^a-z]|$)|(^|[^a-z])fast (ile|islem|transfer|odeme)|para transfer|para gonder/.test(sade(g || ""));
+
+/**
+ * Otomatik okunan gider o ayın ödenmemiş bir sabit ödemesine denk geliyorsa (ad benzer, tutar %25 içinde)
+ * onun ödemesi sayılır: sabit ödeme "ödendi" olur, çift kayıt çıkmaz.
+ */
+function planEsle(i) {
+  const k = ayAnahtar(i.zaman), is = sade(i.isyeri || "");
+  if (is.length < 3 || /^bilinmeyen/.test(is)) return null;
+  for (const x of ayPlanlari(k, i.zaman)) {
+    const ad = sade(x.p.ad);
+    if (x.odeme || x.p.t !== "gider" || ad.length < 3 || !(is.includes(ad) || ad.includes(is))) continue;
+    if (Math.abs(i.tutar - x.p.tutar) > x.p.tutar * .25) continue;
+    i.planId = x.p.id; i.planAy = k; i.kat = x.p.kat; i.alt = x.p.alt || "";
+    // Fiyat değişmiş (zam): kullanıcıya sorulmak üzere not edilir.
+    if (Math.abs(i.tutar - x.p.tutar) > Math.max(1, x.p.tutar * .01)) x.p.yeniTutar = i.tutar; else delete x.p.yeniTutar;
+    return x.p;
+  }
+  return null;
+}
+
+/** Banka mesajında taksit sayısı ("3 taksit", "6 taksitli"); taksit teklifi ve peşin/tek çekim değilse. */
+function smsTaksit(govde) {
+  const t = sade(govde || "");
+  if (/taksitlendir|ertele|tek cekim|pesin/.test(t)) return 0;
+  const m = t.match(/(\d{1,2})\s*taksit/);
+  const n = m ? +m[1] : 0;
+  return n >= 2 && n <= 36 ? n : 0;
+}
+
+/** İki hesabı birleştirir: kaynağın işlemleri, sabit ödemeleri, açılış bakiyesi ve SMS eşleşmesi hedefe geçer. */
+function hesapBirlestir(kaynakId, hedefId) {
+  const k = hesap(kaynakId), h = D.hesaplar.find(x => x.id === hedefId);
+  if (!h || kaynakId === hedefId) return 0;
+  let n = 0;
+  for (const i of D.islemler) { if (i.hesap === kaynakId) { i.hesap = hedefId; n++; } if (i.hedef === kaynakId) { i.hedef = hedefId; n++; } }
+  D.islemler = D.islemler.filter(i => !(i.t === "transfer" && i.hesap === i.hedef));
+  for (const p of D.planlar) if (p.hesap === kaynakId) p.hesap = hedefId;
+  h.bas = Math.round(((+h.bas || 0) + (+k.bas || 0)) * 100) / 100;
+  h.smsAdlar = [...new Set([...(h.smsAdlar || []), ...(k.smsAdlar || []), ...(k.smsAd ? [k.smsAd] : [])])];
+  if (!h.limit && k.limit) { h.limit = k.limit; h.kesim = h.kesim || k.kesim; h.sonOdeme = h.sonOdeme || k.sonOdeme; }
+  D.hesaplar = D.hesaplar.filter(x => x.id !== kaynakId);
+  if (D.ayar.sonHesap === kaynakId) D.ayar.sonHesap = hedefId;
+  kaydet();
+  return n;
+}
+
+/**
+ * Otomatik okumada hangi bankaların alınacağı. Varsayılan yalnızca Garanti BBVA (BonusFlaş dahil);
+ * öteki bankalar (örn. dükkânın Fibabanka kartı) kullanıcı açmadıkça deftere yazılmaz.
+ */
+const VARSAYILAN_KAYNAK = {"Garanti BBVA": true, "Vodafone Pay": true};
+const kaynakAdi = s => /fiba/.test(sade((s.kaynak || "") + " " + (s.govde || ""))) ? "Fibabanka" : (s.kaynak || "Bilinmeyen");
+const kaynakIzinli = ad => !!(D.ayar.kaynaklar || VARSAYILAN_KAYNAK)[ad];
+/** Bir kaynaktan otomatik okunmuş işlemler (o kaynağın açtığı hesaplardaki SMS/bildirim kayıtları). */
+function kaynakIslemleri(ad) {
+  const hs = new Set(D.hesaplar.filter(h => [h.smsAd, ...(h.smsAdlar || [])].some(x => x && (x === ad || x.startsWith(ad + " ·")))).map(h => h.id));
+  return D.islemler.filter(i => i.kaynak === "sms" && !i.paylasildi && (ad === "Fibabanka" ? /fiba/.test(sade(i.govde || "")) || hs.has(i.hesap) : hs.has(i.hesap)));
+}
+
+/** Nakit çekimin gideceği hesap: "nakit" yoksa (silinmiş/birleştirilmiş) ilk nakit hesap; o da yoksa yenisi açılır. */
+function nakitHesabi() {
+  if (D.hesaplar.some(h => h.id === "nakit")) return "nakit";
+  const n = D.hesaplar.find(h => h.tur === "nakit"); if (n) return n.id;
+  D.hesaplar.push({id: "nakit", ad: "Nakit", tur: "nakit", bas: 0}); return "nakit";
+}
+/** Yer tutucu işyeri adları (bilinmeyen işyeri, Vodafone Pay'in "mobil ödeme"si): bunlara kural konmaz. */
+/** Mesajın kalıbı: sayılar atılmış, küçük harf. Aynı bankanın aynı tür mesajları aynı kalıptadır. */
+const mesajKalibi = g => String(g || "").toLocaleLowerCase("tr").replace(/[0-9]+([.,][0-9]+)*/g, "#").replace(/\s+/g, " ").trim();
+const yerTutucu = ia => !ia || /^bilinmeyen/.test(ia) || ia === "mobil odeme";
+
+function smsAktar(liste, elle) {
+  let n = 0;
+  for (const s of liste) {
+    if (!s || !s.anahtar || D.gorulen[s.anahtar]) continue;
+    D.gorulen[s.anahtar] = 1;
+    // Elle paylaşılan metin her zaman alınır; otomatik okunanlar yalnızca izinli bankalardan.
+    if (!elle) { const ka = kaynakAdi(s); (D.ayar.gorulenKaynak = D.ayar.gorulenKaynak || {})[ka] = (D.ayar.gorulenKaynak[ka] || 0) + 1; if (!kaynakIzinli(ka)) continue; }
+    if (transferMetni(s.govde)) continue;
+    const h = smsHesabi(s), ia = isyeriAnahtar(s.isyeri);
+    // Aynı harcama iki kanaldan gelebilir (SMS + banka uygulamasının bildirimi): aynı hesap, aynı tutar, 5 dakika içinde.
+    // Çift yazılmaz; eldeki kayıtta yer adı yoksa yenisinden tamamlanır.
+    const bilinmiyor = x => !x || /^Bilinmeyen/.test(x);
+    // Eşleşme yalnız AYNI türde (harcama ↔ iptal/iade birbirini silmesin) ve FARKLI kalıpta mesajlar arasında olur:
+    // bankanın SMS'i ile BonusFlaş slibi aynı alışverişin iki haberidir; aynı kalıpta iki mesaj (iki ayrı kahve) iki harcamadır.
+    const tur = s.tur === "nakit" ? "transfer" : s.tutar < 0 ? "gelir" : "gider", kalip = mesajKalibi(s.govde);
+    const es = D.islemler.find(i => i.kaynak === "sms" && i.t === tur && mesajKalibi(i.govde) !== kalip && i.hesap === h && (i.pb || "TL") === (s.pb || "TL") && (!i.taksit || i.taksit.sira === 1) && Math.abs((i.grupTutar || i.tutar) - Math.abs(s.tutar)) < 0.005 && Math.abs(i.zaman - s.zaman) < 300000);
+    if (es) {
+      if (bilinmiyor(es.isyeri) && !bilinmiyor(s.isyeri)) { es.isyeri = s.isyeri; es.govde = s.govde;
+        if (es.yeni && es.t === "gider") { const kr = yerTutucu(ia) ? null : D.kurallar[ia], e2 = SMS_KATEGORI[s.kategori] || ["diger", ""]; es.kat = kr ? kr.kat : e2[0]; es.alt = kr ? kr.alt : e2[1]; } kaydet(); }
+      continue;
+    }
+    const temel = {zaman: s.zaman, isyeri: s.isyeri, not: "", kaynak: "sms", anahtar: s.anahtar, govde: s.govde, pb: s.pb || "TL", yeni: 1, ...(elle ? {paylasildi: 1} : {})};
+    if (s.tur === "nakit") {
+      D.islemler.push({...temel, id: kimlik(), t: "transfer", tutar: Math.abs(s.tutar), hesap: h, hedef: nakitHesabi(), kat: "", alt: ""});
+    } else if (s.tutar < 0) {
+      D.islemler.push({...temel, id: kimlik(), t: "gelir", tutar: -s.tutar, hesap: h, kat: "iade", alt: ""});
+    } else {
+      const kural = yerTutucu(ia) ? null : D.kurallar[ia], es = SMS_KATEGORI[s.kategori] || ["diger", ""];
+      const tk = smsTaksit(s.govde);
+      if (tk && hesap(h).tur === "kart" && (s.pb || "TL") === "TL") {
+        // Bankanın "3 taksit" dediği alışveriş: tutar aylara bölünür, kart borcuna tamamı yazılır.
+        const grup = taksitliEkle({...temel, t: "gider", tutar: s.tutar, hesap: h, kat: kural ? kural.kat : es[0], alt: kural ? kural.alt : es[1]}, tk);
+        for (const i of D.islemler) if (i.grup === grup) i.grupTutar = s.tutar;
+        n++; continue;
+      }
+      D.islemler.push({...temel, id: kimlik(), t: "gider", tutar: s.tutar, hesap: h,
+                       kat: kural ? kural.kat : es[0], alt: kural ? kural.alt : es[1]});
+    }
+    dovizCevir(D.islemler[D.islemler.length - 1]);
+    if (s.tur !== "nakit" && !(s.tutar < 0)) planEsle(D.islemler[D.islemler.length - 1]);
+    n++;
+  }
+  if (n) kaydet();
+  return n;
+}
+
+/** Bir işlemin kategorisi değişince: aynı işyerinin SMS'ten gelen bütün işlemleri de değişir ve kural kalır. */
+function isyeriKurali(i, katId, alt) {
+  const ia = isyeriAnahtar(i.isyeri);
+  if (yerTutucu(ia) || i.kaynak !== "sms") return 0;
+  D.kurallar[ia] = {kat: katId, alt: alt || ""};
+  let n = 0;
+  for (const x of D.islemler) if (x.kaynak === "sms" && x.t === "gider" && x.id !== i.id && isyeriAnahtar(x.isyeri) === ia) { x.kat = katId; x.alt = alt || ""; n++; }
+  return n;
+}
+
+// ---- widget ve dışa aktarma ----
+function widgetOzeti() {
+  const k = ayAnahtar(Date.now()), o = ayOzeti(k);
+  const sira = ayPlanlari(k).find(x => x.durum !== "odendi");
+  const b = butceDurumu(k).find(x => x.id === "_toplam");
+  return {ay: AYLAR[new Date().getMonth()], gider: D.ayar.pin ? "•••• ₺" : para(o.gider), gelir: D.ayar.pin ? "••••" : para(o.gelir), net: para(o.net),
+          varlik: para(toplamVarlik()),
+          plan: sira ? sira.p.ad + " · " + kisa(sira.p.tutar) + " · " + (sira.durum === "gecikti" ? "gecikti" : sira.kalanGun === 0 ? "bugün" : sira.kalanGun + " gün") : "",
+          butce: (() => { const hb = harcanabilir(k); if (hb && !D.ayar.pin) return hb.kalan >= 0 ? "Bugün " + kisa(Math.floor(hb.gunluk)) : "Sınır aşıldı"; return b ? "Bütçe %" + Math.round(b.oran * 100) : ""; })()};
+}
+
+function csv(islemler) {
+  const s = ["﻿Tarih;Tür;Tutar;Para birimi;Kategori;Alt kategori;Hesap;Hedef hesap;İşyeri;Not;Kaynak"];
+  for (const i of [...islemler].sort((a, b) => a.zaman - b.zaman)) {
+    const d = new Date(i.zaman), t = d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
+    s.push([t, i.t, String(i.tutar.toFixed(2)).replace(".", ","), i.pb || "TL", i.t === "transfer" ? "" : kat(i.kat).ad, i.alt || "",
+            hesap(i.hesap).ad, i.hedef ? hesap(i.hedef).ad : "", i.isyeri || "", i.not || "", i.kaynak || "elle"]
+           .map(x => String(x).replace(/[;\n\r]/g, " ")).join(";"));
+  }
+  return s.join("\n");
+}
+
+// ---- kredi kartı ----
+/** Kartın dönemi: {borc, limitKalan, donem, kesim(ms), sonOdeme(ms), kalanGun} — kesim günü tanımlı değilse dönem alanları null. */
+function kartDurumu(h, simdi) {
+  simdi = simdi || Date.now();
+  const borc = Math.max(0, -hesapBakiye(h.id, simdi));
+  const r = {borc, limitKalan: h.limit > 0 ? h.limit - borc : null, donem: null, kesim: null, sonOdeme: null, kalanGun: null};
+  if (!(h.kesim >= 1)) return r;
+  const d = new Date(simdi), gunle = (y, m, g) => new Date(y, m, Math.min(g, new Date(y, m + 1, 0).getDate()), 23, 59, 59).getTime();
+  let sonraki = gunle(d.getFullYear(), d.getMonth(), h.kesim);
+  if (sonraki < simdi) sonraki = gunle(d.getFullYear(), d.getMonth() + 1, h.kesim);
+  const sd = new Date(sonraki), onceki = gunle(sd.getFullYear(), sd.getMonth() - 1, h.kesim);
+  r.kesim = sonraki;
+  // Ekstre borcu: son kesilen ekstreye kadar (gelecek taksitler hariç) birikmiş borçtan, ondan sonra yapılan ödemeler düşülür.
+  let b0 = +h.bas || 0, odenen = 0;
+  for (const i of D.islemler) { if (!tlMi(i)) continue;
+    const etki = i.t === "gelir" && i.hesap === h.id ? i.tutar : i.t === "gider" && i.hesap === h.id ? -i.tutar : i.t === "transfer" ? (i.hedef === h.id ? i.tutar : 0) - (i.hesap === h.id ? i.tutar : 0) : 0;
+    if (!etki) continue;
+    if (i.zaman <= onceki) b0 += etki; else if (etki > 0 && i.zaman <= simdi) odenen += etki; }
+  r.ekstre = Math.max(0, -b0 - odenen);
+  r.donem = D.islemler.filter(i => i.hesap === h.id && i.t === "gider" && tlMi(i) && i.zaman > onceki && i.zaman <= sonraki).reduce((t, i) => t + i.tutar, 0);
+  if (h.sonOdeme >= 1) {
+    // Son ödeme, en son kesilen ekstrenin kesim tarihinden sonraki ilk "sonOdeme" günüdür.
+    const od = new Date(onceki); let so = gunle(od.getFullYear(), od.getMonth(), h.sonOdeme);
+    if (so <= onceki) so = gunle(od.getFullYear(), od.getMonth() + 1, h.sonOdeme);
+    if (so < simdi - 86400000) { const k = new Date(sonraki); so = gunle(k.getFullYear(), k.getMonth(), h.sonOdeme); if (so <= sonraki) so = gunle(k.getFullYear(), k.getMonth() + 1, h.sonOdeme); }
+    r.sonOdeme = so; r.kalanGun = Math.round((new Date(so).setHours(0, 0, 0, 0) - new Date(simdi).setHours(0, 0, 0, 0)) / 86400000);
+  }
+  return r;
+}
+
+/** Taksitli alışveriş: n aya bölünmüş n gider. Kuruş farkı son taksite eklenir. */
+function taksitliEkle(temel, n) {
+  const grup = kimlik(), pay = Math.floor(temel.tutar / n * 100) / 100, d0 = new Date(temel.zaman);
+  for (let j = 0; j < n; j++) {
+    const son = new Date(d0.getFullYear(), d0.getMonth() + j + 1, 0).getDate();
+    const z = new Date(d0.getFullYear(), d0.getMonth() + j, Math.min(d0.getDate(), son), d0.getHours(), d0.getMinutes()).getTime();
+    D.islemler.push({...temel, id: kimlik(), zaman: z, grup, taksit: {sira: j + 1, toplam: n},
+                     tutar: j === n - 1 ? Math.round((temel.tutar - pay * (n - 1)) * 100) / 100 : pay});
+  }
+  kaydet();
+  return grup;
+}
+
+// ---- borç / alacak ----
+const borcKalan = b => Math.max(0, b.tutar - (b.odemeler || []).reduce((t, o) => t + o.tutar, 0));
+function borcOzeti() {
+  let alacak = 0, borc = 0;
+  for (const b of D.borclar) { const k = borcKalan(b); if (b.yon === "verdim") alacak += k; else borc += k; }
+  return {alacak, borc};
+}
+
+// ---- yıl ----
+const yilIslemleri = y => D.islemler.filter(i => new Date(i.zaman).getFullYear() === +y);
+function yilSerisi(y) { const r = []; for (let m = 1; m <= 12; m++) { const a = y + "-" + String(m).padStart(2, "0"); r.push({ay: a, ...ayOzeti(a)}); } return r; }
+
+/** En sık kullanılan giriş kalıpları (son 120 gün, elle girilenler). */
+function sikKullanilanlar(tur, adet) {
+  const m = {}, sinir = Date.now() - 120 * 86400000;
+  for (const i of D.islemler) {
+    if (i.t !== tur || i.kaynak !== "elle" || i.zaman < sinir || i.grup) continue;
+    const a = [i.kat, i.alt || "", sade(i.not || ""), i.hesap].join("|");
+    const o = m[a] || (m[a] = {kat: i.kat, alt: i.alt || "", not: i.not || "", hesap: i.hesap, tutar: i.tutar, n: 0, son: 0});
+    o.n++; if (i.zaman > o.son) { o.son = i.zaman; o.tutar = i.tutar; }
+  }
+  return Object.values(m).filter(o => o.n >= 2).sort((a, b) => b.n - a.n || b.son - a.son).slice(0, adet || 5);
+}
+
+/**
+ * Önümüzdeki n gün (varsayılan 30) içinde beklenen ödemeler ve tahsilatlar, tarihe göre.
+ * [{ad, tutar, vade, tur:'plan'|'kart'|'taksit'|'borc', yon:'cikis'|'giris', gecikti, toplamaGirer}]
+ * Kart taksitleri karta yansıyacak harcamadır (kart ekstresiyle ödenir); toplama girmez ki iki kez sayılmasın.
+ */
+function yaklasanlar(simdi, n) {
+  simdi = simdi || Date.now(); n = n || 30;
+  const son = new Date(simdi); son.setHours(23, 59, 59, 999); const sinir = son.getTime() + n * 86400000, l = [], k = ayAnahtar(simdi);
+  const gec = v => new Date(v).setHours(0, 0, 0, 0) < new Date(simdi).setHours(0, 0, 0, 0);
+  for (const a of [k, ayKaydir(k, 1), ayKaydir(k, 2)]) for (const x of ayPlanlari(a, simdi))
+    if (x.durum !== "odendi" && x.vade <= sinir && (a === k || !gec(x.vade))) l.push({ad: x.p.ad, tutar: x.p.tutar, vade: x.vade, tur: "plan", yon: x.p.t === "gelir" ? "giris" : "cikis", gecikti: x.durum === "gecikti", toplamaGirer: true});
+  for (const h of D.hesaplar) if (h.tur === "kart") { const d = kartDurumu(h, simdi);
+    if (d.sonOdeme && d.ekstre > 0.5 && d.sonOdeme <= sinir) l.push({ad: h.ad + " ekstresi", tutar: d.ekstre, vade: d.sonOdeme, tur: "kart", yon: "cikis", gecikti: d.kalanGun < 0, toplamaGirer: true}); }
+  const kartlar = new Set(D.hesaplar.filter(h => h.tur === "kart").map(h => h.id));
+  for (const i of D.islemler) if (i.taksit && i.t === "gider" && i.zaman > simdi && i.zaman <= sinir && tlMi(i))
+    l.push({ad: (i.isyeri || i.not || kat(i.kat).ad) + ` (${i.taksit.sira}/${i.taksit.toplam}. taksit)`, tutar: i.tutar, vade: i.zaman, tur: "taksit", yon: "cikis", gecikti: false, toplamaGirer: !kartlar.has(i.hesap)});
+  for (const b of D.borclar) if (b.vade && borcKalan(b) > 0.5 && b.vade <= sinir)
+    l.push({ad: (b.yon === "verdim" ? "Alacak: " : "Borç: ") + b.kisi, tutar: borcKalan(b), vade: b.vade, tur: "borc", yon: b.yon === "verdim" ? "giris" : "cikis", gecikti: gec(b.vade), toplamaGirer: true});
+  return l.sort((a, b) => a.vade - b.vade);
+}
+
+/** Önümüzdeki 40 günün ödenmemiş sabit giderleri ve kart son ödemeleri (telefon bildirimi için). */
+function hatirlatmaListesi(simdi) {
+  simdi = simdi || Date.now();
+  const l = [], k = ayAnahtar(simdi);
+  for (const a of [k, ayKaydir(k, 1)]) for (const x of ayPlanlari(a, simdi)) {
+    if (x.durum !== "odendi" && x.p.t === "gider" && x.vade < simdi + 40 * 86400000) l.push({ad: x.p.ad, tutar: kisa(x.p.tutar), vade: x.vade});
+  }
+  for (const h of D.hesaplar) if (h.tur === "kart") { const d = kartDurumu(h, simdi); if (d.sonOdeme && d.ekstre > 0.5) l.push({ad: h.ad + " son ödeme", tutar: kisa(d.ekstre), vade: d.sonOdeme}); }
+  for (const b of D.borclar) if (b.vade && borcKalan(b) > 0.5) l.push({ad: (b.yon === "verdim" ? "Alacak: " : "Borç: ") + b.kisi, tutar: kisa(borcKalan(b)), vade: b.vade});
+  return l.sort((a, b) => a.vade - b.vade);
+}
+
+// Uygulama kilidi: 4 haneli PIN'in tuzlu özeti. Meraklı gözlere karşı bir perde; şifreleme değildir.
+function pinOzet(pin) { let h = 5381; const s = "tatli|" + pin + "|cuzdan"; for (let j = 0; j < 4000; j++) for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i) + j) | 0; return String(h); }
+
+/**
+ * Tatlı Tarayıcı'dan paylaşılan fiş: metnin içinde "#tatli-tarayici-fis {json}" satırı olur.
+ * Dönen: {firma, tarih (yyyy-aa-gg), toplam, kdv, no} ya da null. Tutar uydurulmaz: geçersizse null.
+ */
+function tarayiciFisi(metin) {
+  const m = /#tatli-tarayici-fis\s+(\{[^\n]*\})/.exec(metin || ""); if (!m) return null;
+  let o; try { o = JSON.parse(m[1]); } catch (x) { return null; }
+  const toplam = Number(o.toplam); if (!Number.isFinite(toplam) || toplam <= 0 || toplam > 1e7) return null;
+  const t = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(o.tarih || ""));
+  return {firma: String(o.firma || "").slice(0, 60), tarih: t ? t[3] + "-" + t[2] + "-" + t[1] : "", toplam: Math.round(toplam * 100) / 100,
+    kdv: Number.isFinite(Number(o.kdv)) ? Number(o.kdv) : null, no: String(o.no || "").slice(0, 30)};
+}
+
+// ---- şifreli yedek ----
+// AES-GCM 256, anahtar şifreden PBKDF2 (SHA-256, 250.000 tur, rastgele tuz). Şifre hiçbir yerde saklanmaz.
+const SIFRELI_ISARET = "tatliCuzdanSifreliYedek";
+const b64 = u => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const b64Coz = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function sifreAnahtari(sifre, tuz) {
+  const ham = await crypto.subtle.importKey("raw", new TextEncoder().encode(sifre), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt: tuz, iterations: 250000, hash: "SHA-256"}, ham, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+}
+async function yedekSifrele(metin, sifre) {
+  const tuz = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const s = await crypto.subtle.encrypt({name: "AES-GCM", iv}, await sifreAnahtari(sifre, tuz), new TextEncoder().encode(metin));
+  return JSON.stringify({[SIFRELI_ISARET]: 1, s: 1, tuz: b64(tuz), iv: b64(iv), veri: b64(s)});
+}
+/** Şifre yanlışsa ya da dosya bozuksa hata fırlatır. */
+async function yedekCoz(zarf, sifre) {
+  const s = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64Coz(zarf.iv)}, await sifreAnahtari(sifre, b64Coz(zarf.tuz)), b64Coz(zarf.veri));
+  return new TextDecoder().decode(s);
+}
+const sifreliYedekMi = y => !!(y && y[SIFRELI_ISARET] === 1 && y.tuz && y.iv && y.veri);
+const sifreVar = () => !!(window.crypto && crypto.subtle);
+
+// ---- rapor resmi (paylaşmak için) ----
+/** Ayın (k = "2026-12") ya da yılın (k = "2026") raporunu 1080×1350 PNG olarak çizer (WhatsApp'ta okunaklı).
+ *  Hesap bakiyeleri ve işlem ayrıntısı girmez. */
+function raporResmi(k) {
+  const yil = /^\d{4}$/.test(k), topla = y => yilSerisi(y).reduce((t, s) => ({gelir: t.gelir + s.gelir, gider: t.gider + s.gider, net: t.net + s.net}), {gelir: 0, gider: 0, net: 0});
+  const o = yil ? topla(k) : ayOzeti(k), d = kategoriDokumu(yil ? yilIslemleri(k) : ayIslemleri(k), "gider"), bt = yil ? [] : butceDurumu(k), on = yil ? topla(String(+k - 1)) : ayOzeti(ayKaydir(k, -1));
+  const dolu = yil ? yilSerisi(k).filter(s => s.gider > 0 || s.gelir > 0).length : 0;
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), yazi = (t, px, py, boy, renk, kalin, hiza) => { x.font = (kalin ? "700 " : "500 ") + boy + "px Roboto, system-ui, sans-serif"; x.fillStyle = renk; x.textAlign = hiza || "left"; x.fillText(t, px, py); };
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#14231C"); g.addColorStop(1, "#0D1015"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const kutu = (px, py, w, h, r, renk) => { x.fillStyle = renk; x.beginPath(); x.roundRect ? x.roundRect(px, py, w, h, r) : x.rect(px, py, w, h); x.fill(); };
+  yazi("Tatlı Cüzdan", 72, 110, 40, "#8EE3B5", true);
+  yazi(yil ? k + " yılı raporu" : AYLAR[+k.slice(5) - 1] + " " + k.slice(0, 4) + " raporu", 72, 185, 64, "#FFFFFF", true);
+  const ust = [["Gelir", o.gelir, "#34C77B"], ["Gider", o.gider, "#EF5B6B"], ["Net", o.net, o.net < 0 ? "#EF5B6B" : "#34C77B"]];
+  ust.forEach(([ad, v, renk], j) => { const px = 72 + j * 318; kutu(px, 235, 296, 170, 28, "rgba(255,255,255,0.07)");
+    yazi(ad, px + 30, 290, 32, "#AEB6C2", false); yazi((v < 0 ? "−" : "") + kisa(Math.abs(v)), px + 30, 365, 50, renk, true); });
+  let y = 470;
+  if (yil && dolu) { yazi(`Aylık ortalama gider ${kisa(o.gider / dolu)}${o.gelir > 0 ? " · tasarruf %" + Math.round(o.net / o.gelir * 100) : ""}`, 72, y, 34, "#AEB6C2", false); y += 60; }
+  if (on.gider > 0 && o.gider > 0) { const deg = Math.round((o.gider / on.gider - 1) * 100); yazi(`Gider bir önceki ${yil ? "yıla" : "aya"} göre %${Math.abs(deg)} ${deg > 0 ? "fazla" : "az"}`, 72, y, 34, deg > 0 ? "#F7A1A9" : "#9BE7BE", false); y += 70; }
+  yazi("Nereye gitti?", 72, y, 40, "#FFFFFF", true); y += 40;
+  const ilk = d.slice(0, 6), enCok = Math.max(1, ...ilk.map(z => z.tutar));
+  if (!ilk.length) { yazi(yil ? "Bu yılda gider yok." : "Bu ayda gider yok.", 72, y + 60, 34, "#AEB6C2", false); y += 100; }
+  for (const z of ilk) { y += 95; const k2 = kat(z.id);
+    yazi(k2.ad, 72, y - 22, 34, "#E6E9EE", false); yazi(kisa(z.tutar) + "  %" + Math.round(z.tutar / Math.max(1, o.gider) * 100), W - 72, y - 22, 34, "#FFFFFF", true, "right");
+    kutu(72, y, W - 144, 20, 10, "rgba(255,255,255,0.08)"); kutu(72, y, Math.max(20, (W - 144) * z.tutar / enCok), 20, 10, katRenk(z.id)); }
+  const tb = bt.find(b2 => b2.id === "_toplam"), asan = bt.filter(b2 => b2.oran > 1 && b2.id !== "_toplam");
+  y += 110;
+  if (tb) { yazi(`Bütçe: ${kisa(tb.harcanan)} / ${kisa(tb.limit)}${tb.oran > 1 ? "  — aşıldı" : ""}`, 72, y, 36, tb.oran > 1 ? "#F7A1A9" : "#9BE7BE", true); y += 56; }
+  if (asan.length) yazi("Aşılan: " + asan.map(b2 => kat(b2.id).ad).join(", "), 72, y, 30, "#F7A1A9", false);
+  yazi("Hazırlanma: " + new Date().toLocaleDateString("tr-TR"), 72, H - 60, 26, "#6B7685", false);
+  return c.toDataURL("image/png");
+}
+
+// ---- veri sağlığı (sistem denetimi) ----
+/** Kayıtlarda bozukluk arar; sayıları döndürür (kişisel ayrıntı yok). */
+function veriSagligi() {
+  const hs = new Set(D.hesaplar.map(h => h.id)), ks = new Set(D.kategoriler.map(k => k.id)), ids = new Map();
+  const r = {islem: D.islemler.length, tutarBozuk: 0, tarihBozuk: 0, hesapYok: 0, katYok: 0, ayniKimlik: 0, gelecek: 0};
+  for (const i of D.islemler) {
+    if (!Number.isFinite(+i.tutar) || +i.tutar < 0) r.tutarBozuk++;
+    if (!Number.isFinite(+i.zaman) || +i.zaman <= 0) r.tarihBozuk++;
+    if (!hs.has(i.hesap) || (i.t === "transfer" && !hs.has(i.hedef))) r.hesapYok++;
+    if (i.t !== "transfer" && i.kat && !ks.has(i.kat)) r.katYok++;
+    if (+i.zaman > Date.now() + 400 * 864e5) r.gelecek++;
+    ids.set(i.id, (ids.get(i.id) || 0) + 1);
+  }
+  for (const n of ids.values()) if (n > 1) r.ayniKimlik += n - 1;
+  r.sorun = r.tutarBozuk + r.tarihBozuk + r.hesapYok + r.ayniKimlik;
+  return r;
+}
