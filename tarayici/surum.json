@@ -1,10 +1,10 @@
 {
  "apk": {
   "tek": {
-   "ad": "2.4",
-   "dosya": "tatlitarayici-6.apk",
-   "kod": 6,
-   "sha256": "3a4ba090ef692f01fe320132c836ed14ef0d517943888f099db56f25f7fbdffb"
+   "ad": "2.5",
+   "dosya": "tatlitarayici-7.apk",
+   "kod": 7,
+   "sha256": "79c0e39115127eed69e34ef704ce879a142706694fc8d7c2774f6058d48faa7c"
   }
  },
  "dosyalar": {
@@ -16,9 +16,9 @@
   "kamera.js": "1b6abf9ee2c3f7033b0d3a2a3c5099130bf3128158651fc8a2ba3efad5fb360a",
   "ocr.js": "1605cb108d25577daf2f01576f26629e34f5c32c2e796ed63bb89fd46792e090",
   "stil.css": "9a39f8d5501fe819439f8d687a693c9361c01637afda9582963de98f686d6689",
-  "uyg.js": "b5c51a35342889dbc08dcb813fb36091c6ce5ab79adbec11271fb6eaf99ec597"
+  "uyg.js": "3df7641ee86aad5e478da4a4a5b389bb1cf03c83a13cfef5307ceef23a73d67f"
  },
  "enAzKopru": 6,
- "surum": 8,
+ "surum": 9,
  "uygulama": "tarayici"
 }
