@@ -8,17 +8,17 @@
   }
  },
  "dosyalar": {
-  "bilgi.js": "081ac765605388d2e7fa149461900133da1fe3ef144f7977eecc9eaeef8adbfc",
+  "bilgi.js": "2f0420a0de32456a3c54f2d83fafa678fd6efa29c72dbc117fbf41fc03317da5",
   "ikon.js": "6026c25bf7500e2428fca817610b323aa8015238aa0c56d3533b34240ce57c2d",
   "index.html": "effd476d58e3a2985eba935d51eb31f8b391c3d5596b4a61a14b8fa48feeb4ba",
   "islem.js": "be238e6d37dff0356b990a7bf5a45bceaf56095788c9afffd4378297f667165b",
   "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
   "kamera.js": "1b6abf9ee2c3f7033b0d3a2a3c5099130bf3128158651fc8a2ba3efad5fb360a",
   "ocr.js": "1605cb108d25577daf2f01576f26629e34f5c32c2e796ed63bb89fd46792e090",
-  "stil.css": "c17c6d0de49af39a394f9f945dc4b197ab0abd499b8744e708ec342c7b463d5a",
-  "uyg.js": "5ff1be0c519cfdc6896cfef14357a3161b428b79aa5ca0287287206f102707e3"
+  "stil.css": "9a39f8d5501fe819439f8d687a693c9361c01637afda9582963de98f686d6689",
+  "uyg.js": "b5c51a35342889dbc08dcb813fb36091c6ce5ab79adbec11271fb6eaf99ec597"
  },
  "enAzKopru": 6,
- "surum": 7,
+ "surum": 8,
  "uygulama": "tarayici"
 }
