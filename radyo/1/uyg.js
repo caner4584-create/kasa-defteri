@@ -1,0 +1,365 @@
+"use strict";
+/* Tatlı Radyo — arayüz. Sesi Android'deki Calar servisi çalar (window.Yerel); burası liste, kadran ve ayarlar. */
+const ARAYUZ = 1;
+const Y = window.Yerel || {};
+const yerel = (ad, ...a) => { try { return typeof Y[ad] === "function" ? Y[ad](...a) : undefined; } catch (x) { return undefined; } };
+const $ = s => document.querySelector(s);
+const e = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cozJ = (m, y) => { try { const v = JSON.parse(m); return v == null ? y : v; } catch (x) { return y; } };
+
+const IKON = {
+  kalp: '<path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.5c0 6.2-8.5 11.1-8.5 11.100Z"/>', cal: '<path d="M7.5 4.600v14.800a.8.8 0 0 0 1.2.7l12-7.400a.8.8 0 0 0 0-1.400l-12-7.400a.8.8 0 0 0-1.2.7Z"/>',
+  dur: '<path d="M7 4.500h3.400v15H7zM13.6 4.500H17v15h-3.400z"/>', ileri: '<path d="M5 5.500v13l9.5-6.500zM16 5.500h2.600v13H16z"/>', geri: '<path d="M19 5.500v13L9.5 12zM5.4 5.500H8v13H5.400z"/>',
+  ay: '<path d="M20 14.500A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500Z"/>', ara: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', radyo: '<path d="M4 9.500h16v10H4zM5 9 17 4"/><circle cx="9" cy="14.5" r="2.3"/><path d="M14.5 13h3M14.5 16h3"/>',
+  dunya: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>', daha: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  kapat: '<path d="m6 6 12 12M18 6 6 18"/>', yukari: '<path d="m6 15 6-6 6 6"/>', asagi: '<path d="m6 9 6 6 6-6"/>', arti: '<path d="M12 5v14M5 12h14"/>', nota: '<path d="M9 18V5.500l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  ayar: '<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.300l1.4 1.400M16.3 16.300l1.4 1.400M6.3 17.700l1.4-1.400M16.3 7.700l1.4-1.4"/><circle cx="12" cy="12" r="4"/>', paylas: '<path d="M12 15V4M8 7.5 12 3.500l4 4M5 12v8h14v-8"/>',
+  goz: '<path d="M3 3l18 18M10 5.700A9.6 9.6 0 0 1 12 5.500c6 0 9 6.5 9 6.500a15 15 0 0 1-2.6 3.500M6.3 7.300A15 15 0 0 0 3 12s3 6.5 9 6.500a9 9 0 0 0 4-.9"/>', kopya: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', yenile: '<path d="M20 11a8 8 0 1 0-1.5 5.500M20 5v6h-6"/>'
+};
+const ik = (ad, dolu) => `<svg viewBox="0 0 24 24" aria-hidden="true"${dolu ? ' class="dolu"' : ""}>${IKON[ad]}</svg>`;
+
+// ---- kayıt ---------------------------------------------------------------------------------
+const VARSAYILAN = { fav: [], ozel: [], gizli: [], kuyruk: [], sira: 0, ayar: { tema: "oto", dusuk: true, ekran: false } };
+const istasyonMu = s => s && typeof s === "object" && typeof s.id === "string" && typeof s.ad === "string" && Array.isArray(s.url) && s.url.length && s.url.every(u => /^https?:\/\//i.test(u));
+function kayitTemizle(k) {
+  const v = { ...VARSAYILAN, ...(k && typeof k === "object" ? k : {}) };
+  for (const a of ["fav", "ozel", "kuyruk"]) v[a] = (Array.isArray(v[a]) ? v[a] : []).filter(istasyonMu);
+  v.gizli = (Array.isArray(v.gizli) ? v.gizli : []).filter(x => typeof x === "string");
+  v.ayar = { ...VARSAYILAN.ayar, ...(v.ayar && typeof v.ayar === "object" ? v.ayar : {}) };
+  v.sira = Math.max(0, Math.min(+v.sira || 0, v.kuyruk.length - 1));
+  return v;
+}
+const yerelDepo = { al: a => { try { return localStorage.getItem(a); } catch (x) { return null; } }, koy: (a, d) => { try { localStorage.setItem(a, d); } catch (x) {} } };
+const K = kayitTemizle(cozJ(yerel("oku") || yerelDepo.al("kayit"), null));
+const kaydet = () => { const j = JSON.stringify(K); if (yerel("yaz", j) !== true) yerelDepo.koy("kayit", j); };
+
+let TR = [];                                                     // Türkiye rehberi
+let D = cozJ(yerel("durum"), {}) || {};
+const S = { sekme: K.fav.length ? "fav" : "tr", tur: "", ara: "", duzen: false, dunya: { ara: "", ulke: "DE", l: null, hata: "" } };
+const sade = s => ({ id: s.id, ad: s.ad, url: s.url, bit: s.bit || [], logo: s.logo || "", tur: s.tur || [], ev: s.ev || "" });
+const favMi = id => K.fav.some(x => x.id === id);
+const simdi = () => K.kuyruk[K.sira];
+const caliyorMu = () => D.durum === "caliyor" || D.durum === "baglaniyor";
+const turAd = s => (s.tur || []).slice(0, 3).map(t => (TURLER.find(x => x[0] === t) || [])[1]).filter(Boolean).join(" · ");
+
+// ---- rehber (radio-browser.info) --------------------------------------------------------------
+const SUNUCULAR = ["de1", "fi1", "de2", "nl1", "at1"];
+let sunucu = 0;
+async function api(yol) {
+  let son;
+  for (let i = 0; i < SUNUCULAR.length; i++) {
+    const n = (sunucu + i) % SUNUCULAR.length, k = new AbortController(), z = setTimeout(() => k.abort(), 12000);
+    try {
+      const r = await fetch(`https://${SUNUCULAR[n]}.api.radio-browser.info/json/${yol}`, { signal: k.signal });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json(); sunucu = n; return j;
+    } catch (x) { son = x; if (navigator.onLine === false) break; } finally { clearTimeout(z); }
+  }
+  throw son || new Error("yok");
+}
+async function rehberYukle(zorla) {
+  if (!TR.length) {
+    const o = cozJ(yerelDepo.al("tr"), null);
+    if (o && Array.isArray(o.l) && o.l.length > 100) { TR = o.l.filter(istasyonMu); S.trZaman = o.z; }
+    else try { TR = (await (await fetch("tohum.json")).json()).filter(istasyonMu); } catch (x) {}
+    if (S.sekme === "tr") ciz();
+  }
+  if (!zorla && Date.now() - (S.trZaman || 0) < 864e5) return true;
+  try {
+    const l = derle(await api("stations/bycountrycodeexact/TR?hidebroken=true"));
+    if (l.length < 100) return false;                              // eksik cevap eldeki listeyi bozmasın
+    TR = l; S.trZaman = Date.now(); yerelDepo.koy("tr", JSON.stringify({ z: S.trZaman, l: TR }));
+    favTazele(); if (S.sekme === "tr" && !S.ara) listeCiz();
+    return true;
+  } catch (x) { return false; }
+}
+/** Favorideki istasyonun adresi rehberde değiştiyse yenisini al. */
+function favTazele() {
+  const m = new Map(TR.map(s => [s.id, s])); let d = false;
+  K.fav = K.fav.map(f => { const y = m.get(f.id); if (!y || JSON.stringify(y.url) === JSON.stringify(f.url)) return f; d = true; return { ...sade(y), ad: f.ad }; });
+  if (d) kaydet();
+}
+
+// ---- çalma ------------------------------------------------------------------------------------
+const paket = () => { const d = K.ayar.dusuk && yerel("sayacli") === true; return JSON.stringify({ sira: K.sira, liste: K.kuyruk.map(x => ({ id: x.id, ad: x.ad, logo: x.logo, url: urlSirala(x, d).map(u => u.u) })) }); };
+/** Çalan radyo favoriyse kadranda (ve önceki/sonraki düğmelerinde) favoriler durur; yayın kesilmez. */
+function kuyrukTazele() {
+  const s = simdi(), i = s ? K.fav.findIndex(x => x.id === s.id) : -1; if (i < 0) return;
+  K.kuyruk = K.fav.map(sade); K.sira = i; kaydet(); yerel("kuyruk", paket()); bantCiz();
+}
+function cal(liste, sira) {
+  if (!liste[sira]) return;
+  const fi = K.fav.findIndex(x => x.id === liste[sira].id); if (fi >= 0) { liste = K.fav; sira = fi; }
+  const b = Math.max(0, Math.min(sira - 30, liste.length - 80)), l = liste.slice(b, b + 80);
+  const ayni = l.length === K.kuyruk.length && l.every((s, i) => s.id === K.kuyruk[i].id);
+  K.kuyruk = l.map(sade); K.sira = sira - b; kaydet();
+  const s = simdi(); if (!s) return;
+  yerel("cal", paket());
+  D = { ...D, durum: "baglaniyor", hata: "", parca: "", id: s.id, ad: s.ad };
+  if (!ayni) bantCiz();
+  yuzGuncelle(true); secGuncelle();
+  if (/^[0-9a-f-]{36}$/.test(s.id)) fetch(`https://${SUNUCULAR[sunucu]}.api.radio-browser.info/json/url/${s.id}`).catch(() => {});   // rehberin dinlenme sayacı
+}
+function calDugme() {
+  if (caliyorMu()) { yerel("komut", "duraklat"); D = { ...D, durum: "durdu", parca: "" }; yuzGuncelle(); return; }
+  if (simdi()) cal(K.kuyruk, K.sira);
+  else if (K.fav.length) cal(K.fav, 0);
+  else if (TR.length) cal(gorunen(TR), 0);
+}
+const gec = y => { if (K.kuyruk.length) cal(K.kuyruk, (K.sira + y + K.kuyruk.length) % K.kuyruk.length); };
+
+window.durumGeldi = d => {
+  if (!d || typeof d !== "object") return;
+  D = d;
+  if (d.id && (!simdi() || simdi().id !== d.id)) {                  // kulaklık ya da bildirimden değiştirildi
+    const i = K.kuyruk.findIndex(x => x.id === d.id);
+    if (i >= 0) { K.sira = i; kaydet(); yuzGuncelle(true); secGuncelle(); return; }
+  }
+  yuzGuncelle(); if (S.pencere === "sarkilar") sarkilarAc();
+};
+
+// ---- radyonun yüzü -------------------------------------------------------------------------------
+function yuzKur() {
+  $("#yuz").innerHTML = `<div class="ust"><button class="kim" data-a="bilgi"><b id="y_ad"></b><span id="y_alt"></span></button>
+    <button class="yuvar" id="y_uyku" data-a="uyku" aria-label="Uyku zamanlayıcı">${ik("ay")}<small></small></button>
+    <button class="yuvar kalp" id="y_kalp" data-a="favsimdi"></button></div>
+    <div id="kadran"><div id="bant" aria-label="İstasyon kadranı"></div><div id="ibre"></div></div>
+    <div class="tuslar"><button class="tus" data-a="onceki" aria-label="Önceki istasyon">${ik("geri", 1)}</button>
+    <button class="tus ana" id="y_cal" data-a="cal"></button>
+    <button class="tus" data-a="sonraki" aria-label="Sonraki istasyon">${ik("ileri", 1)}</button></div>`;
+  const b = $("#bant"); let parmak = false, elle = false, z = 0;
+  const bak = () => { clearTimeout(z); z = setTimeout(() => {
+    if (parmak || !elle) return; elle = false;
+    const g = b.firstElementChild ? b.firstElementChild.offsetWidth : 112, i = Math.round(b.scrollLeft / g);
+    if (i !== K.sira && K.kuyruk[i]) cal(K.kuyruk, i);
+  }, 260); };
+  b.addEventListener("touchstart", () => { parmak = true; elle = true; }, { passive: true });
+  for (const o of ["touchend", "touchcancel"]) b.addEventListener(o, () => { parmak = false; bak(); }, { passive: true });
+  b.addEventListener("wheel", ev => { elle = true; if (ev.deltaY && !ev.deltaX) b.scrollLeft += ev.deltaY; bak(); }, { passive: true });
+  b.addEventListener("scroll", bak, { passive: true });
+}
+function bantCiz() {
+  if (!K.kuyruk.length) { const l = K.fav.length ? K.fav : TR.slice(0, 40); if (l.length) { K.kuyruk = l.map(sade); K.sira = 0; } }
+  $("#bant").innerHTML = K.kuyruk.map((s, i) => `<button data-a="bant" data-i="${i}"><i>${e(s.ad)}</i></button>`).join("");
+  ortala(false);
+}
+function ortala(yumusak) {
+  const b = $("#bant"), x = b.children[K.sira]; if (!x) return;
+  for (const c of b.children) c.classList.toggle("sec", c === x);
+  const h = x.offsetWidth * K.sira;
+  if (Math.abs(b.scrollLeft - h) > 2) b.scrollTo({ left: h, behavior: yumusak && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant" });
+}
+function yuzGuncelle(kaydir) {
+  const s = simdi(), d = D.durum || "bos", y = $("#yuz");
+  y.classList.toggle("caliyor", d === "caliyor"); y.classList.toggle("baglaniyor", d === "baglaniyor");
+  $("#y_ad").textContent = s ? s.ad : "Tatlı Radyo";
+  const alt = $("#y_alt"), hata = D.hata || "";
+  alt.className = hata ? "hata" : D.parca ? "parca" : "";
+  alt.textContent = hata || D.parca || (d === "caliyor" ? "Canlı yayın" : d === "baglaniyor" ? "Bağlanıyor…" : s ? (turAd(s) || "Çalmak için dokun") : "Listeden bir radyo seç");
+  $("#y_cal").innerHTML = ik(caliyorMu() ? "dur" : "cal", 1); $("#y_cal").setAttribute("aria-label", caliyorMu() ? "Durdur" : "Çal");
+  const f = s && favMi(s.id), k = $("#y_kalp");
+  k.classList.toggle("acik", !!f); k.innerHTML = ik("kalp", f); k.setAttribute("aria-label", f ? "Favorilerden çıkar" : "Favorilere ekle");
+  uykuYaz(); if (kaydir) ortala(true);
+}
+function uykuYaz() {
+  const kalan = D.uyku > Date.now() ? Math.ceil((D.uyku - Date.now()) / 60000) : 0, u = $("#y_uyku");
+  u.classList.toggle("acik", kalan > 0); u.querySelector("small").textContent = kalan ? kalan + " dk" : "";
+}
+setInterval(uykuYaz, 15000);
+
+// ---- liste ------------------------------------------------------------------------------------------
+const gorunen = l => l.filter(s => !K.gizli.includes(s.id));
+function satir(s, i, kaynak) {
+  const f = favMi(s.id), sec = simdi() && simdi().id === s.id && D.durum && D.durum !== "bos";
+  const kbps = Math.max(0, ...(s.bit || [0])), alt = [turAd(s), s.ulke, kbps ? kbps + " kbps" : ""].filter(Boolean).join(" · ") || "Canlı yayın";
+  const sag = S.duzen && kaynak === "fav"
+    ? `<button class="simge" data-a="yukari" data-i="${i}" aria-label="${e(s.ad)} yukarı">${ik("yukari")}</button><button class="simge" data-a="asagi" data-i="${i}" aria-label="${e(s.ad)} aşağı">${ik("asagi")}</button>`
+    : `<button class="simge${f ? " acik" : ""}" data-a="fav" data-k="${kaynak}" data-i="${i}" aria-pressed="${f}" aria-label="${e(s.ad)} favori">${ik("kalp", f)}</button>`;
+  return `<div class="ist${sec ? " sec" : ""}" data-id="${e(s.id)}"><button class="cal" data-a="calsatir" data-k="${kaynak}" data-i="${i}"><span class="logo">${e(bas(s.ad))}${s.logo ? `<img src="${e(s.logo)}" loading="lazy" alt="" referrerpolicy="no-referrer">` : ""}</span>
+    <span class="ad"><b>${e(s.ad)}</b><span>${e(alt)}</span></span></button>${sag}</div>`;
+}
+const LISTE = {};                                                 // ekrandaki listeler: satır düğmeleri buradan bulur
+const satirlar = (l, k) => { LISTE[k] = l; return l.map((s, i) => satir(s, i, k)).join(""); };
+
+function trListe() {
+  const a = duz(S.ara.trim());
+  let l = gorunen([...K.ozel, ...TR]);
+  if (S.tur) l = l.filter(s => (s.tur || []).includes(S.tur));
+  if (a) l = l.filter(s => duz(s.ad + " " + turAd(s)).includes(a));
+  return l;
+}
+function listeCiz() {
+  const k = $("#liste"); if (!k) return;
+  if (S.sekme === "tr") {
+    const l = trListe();
+    k.innerHTML = l.length ? satirlar(l, "tr") : TR.length ? `<div class="bos"><b>Bulunamadı</b>${S.ara ? `“${e(S.ara)}” adıyla Türkiye listesinde radyo yok.<br><button class="dugme" data-a="dunyadaara">Bütün dünyada ara</button>` : "Bu türde radyo yok."}</div>` : `<div class="bos">Liste yükleniyor…</div>`;
+  } else if (S.sekme === "dunya") {
+    const d = S.dunya;
+    k.innerHTML = d.hata ? `<div class="bos"><b>Rehbere ulaşılamadı</b>${e(d.hata)}<br><button class="dugme" data-a="dunyayenile">Yeniden dene</button></div>`
+      : !d.l ? `<div class="bos">Aranıyor…</div>` : d.l.length ? satirlar(gorunen(d.l), "dunya") : `<div class="bos"><b>Bulunamadı</b>Adı daha kısa yazmayı ya da ülkeyi “Bütün dünya” yapmayı dene.</div>`;
+  }
+}
+const ULKE = "DE AZ US GB FR NL AT BE CH IT ES PT GR BG RO RU UA GE IR IQ SY SA AE EG MA TN IN PK JP KR BR AR MX CA AU SE NO DK FI PL CZ HU RS BA AL MK CY KZ UZ TM IE".split(" ");
+const ulkeAd = k => { try { return new Intl.DisplayNames("tr", { type: "region" }).of(k); } catch (x) { return k; } };
+let dunyaNo = 0;
+async function dunyaAra() {
+  const d = S.dunya, n = ++dunyaNo; d.l = null; d.hata = ""; listeCiz();
+  const p = new URLSearchParams({ hidebroken: "true", order: "clickcount", reverse: "true", limit: "150" });
+  if (d.ara.trim()) p.set("name", d.ara.trim()); if (d.ulke) p.set("countrycode", d.ulke);
+  try {
+    const ham = await api("stations/search?" + p); if (n !== dunyaNo) return;
+    const u = new Map(ham.map(x => [x.stationuuid, x.countrycode]));
+    d.l = derle(ham).map(s => ({ ...s, ulke: !d.ulke && u.get(s.id) ? ulkeAd(u.get(s.id)) : "" }));
+  } catch (x) { if (n !== dunyaNo) return; d.hata = "İnternet bağlantısını kontrol et."; }
+  listeCiz();
+}
+
+function ciz() {
+  const E = $("#ekran"); let h = ust();
+  if (S.sekme === "fav") {
+    h += K.fav.length ? `<div class="baslik"><h2>Favoriler</h2>${K.fav.length > 1 ? `<button class="bag" data-a="duzen">${S.duzen ? "Bitti" : "Sırala"}</button>` : ""}</div>${satirlar(K.fav, "fav")}`
+      : `<div class="bos"><b>Favori radyon yok</b>Bir radyonun yanındaki kalbe dokun. Favoriler yukarıdaki kadrana dizilir; kaydırarak radyo değiştirirsin.<br><button class="dugme" data-a="sekme" data-s="tr">Türkiye radyoları</button></div>`;
+  } else if (S.sekme === "tr") {
+    h += `<div class="arac"><label class="kutu">${ik("ara")}<input id="f_ara" type="search" enterkeyhint="search" placeholder="Radyo ara" value="${e(S.ara)}" autocomplete="off"></label>
+      <div class="turler">${[["", "Hepsi"], ...TURLER].map(t => `<button data-a="tur" data-t="${t[0]}" aria-pressed="${S.tur === t[0]}">${t[1]}</button>`).join("")}</div></div><div id="liste"></div>`;
+  } else if (S.sekme === "dunya") {
+    const l = ULKE.map(k => [k, ulkeAd(k)]).sort((a, b) => a[1].localeCompare(b[1], "tr"));
+    h += `<div class="arac"><label class="kutu">${ik("ara")}<input id="f_dunya" type="search" enterkeyhint="search" placeholder="Radyo adı" value="${e(S.dunya.ara)}" autocomplete="off"></label>
+      <label class="kutu" style="margin-top:8px">${ik("dunya")}<select id="f_ulke" aria-label="Ülke" style="flex:1;border:0;background:none;height:100%;outline:0;min-width:0"><option value="">Bütün dünya</option>${l.map(x => `<option value="${x[0]}"${x[0] === S.dunya.ulke ? " selected" : ""}>${e(x[1])}</option>`).join("")}</select></label></div><div id="liste"></div>`;
+  } else h += dahaEkrani();
+  E.innerHTML = h; E.scrollTop = 0;
+  $("#alt").innerHTML = [["fav", "Favoriler", "kalp"], ["tr", "Türkiye", "radyo"], ["dunya", "Dünya", "dunya"], ["daha", "Daha", "daha"]]
+    .map(x => `<button data-a="sekme" data-s="${x[0]}"${S.sekme === x[0] ? ' aria-current="page"' : ""}>${ik(x[2])}${x[1]}</button>`).join("");
+  if (S.sekme === "dunya" && !S.dunya.l) dunyaAra(); else listeCiz();
+}
+function ust() {
+  const a = yerel("apkBekleyen");
+  if (a) return `<button class="uyari" data-a="apkkur">${ik("yenile")}Yeni sürüm hazır (${e(a)}) · kurmak için dokun</button>`;
+  return S.yeniArayuz ? `<button class="uyari" data-a="yukle">${ik("yenile")}Güncelleme indi · açmak için dokun</button>` : "";
+}
+const secenek = (ad, alt, a, acik) => `<button class="satir" role="switch" aria-checked="${!!acik}" data-a="ayar" data-k="${a}"><span class="ad"><b>${ad}</b><span>${alt}</span></span><span class="anahtar"></span></button>`;
+function dahaEkrani() {
+  const t = K.ayar.tema;
+  return `<div class="baslik"><h2>Daha</h2></div>
+    <button class="satir" data-a="sarkilar">${ik("nota")}<span class="ad"><b>Çalan şarkılar</b><span>“Az önce çalan neydi?” diyenler için</span></span></button>
+    <button class="satir" data-a="ekle">${ik("arti")}<span class="ad"><b>Kendi yayınını ekle</b><span>Listede olmayan radyonun yayın adresi</span></span></button>
+    ${K.gizli.length ? `<button class="satir" data-a="gizliac">${ik("goz")}<span class="ad"><b>Gizlenenleri geri getir</b><span>${K.gizli.length} radyo gizli</span></span></button>` : ""}
+    <div class="baslik"><h2>Ayarlar</h2></div>
+    <label class="satir"><span class="ad"><b>Görünüm</b></span><select id="f_tema"><option value="oto"${t === "oto" ? " selected" : ""}>Telefona göre</option><option value="acik"${t === "acik" ? " selected" : ""}>Açık</option><option value="koyu"${t === "koyu" ? " selected" : ""}>Koyu</option></select></label>
+    ${secenek("Mobil veride tasarruf", "Radyonun düşük kaliteli yayını varsa onu seçer", "dusuk", K.ayar.dusuk)}
+    ${secenek("Ekran açık kalsın", "Araç ekranında ya da masada kullanırken", "ekran", K.ayar.ekran)}
+    <button class="satir" data-a="rehber">${ik("yenile")}<span class="ad"><b>Radyo listesini yenile</b><span>${S.trZaman ? "Son yenileme: " + new Date(S.trZaman).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Uygulamayla gelen liste"}</span></span></button>
+    <div class="dip">Radyo listesi: radio-browser.info, herkese açık ücretsiz rehber. Yayınlar radyoların kendi sunucularından gelir; favorilerin telefonunda kalır.<br><br>Sürüm ${e(yerel("surum") || "tarayıcı")} · arayüz ${ARAYUZ}${yerel("guncellemeDurumu") ? "<br>" + e(yerel("guncellemeDurumu")) : ""}<br><button class="bag" data-a="bak">Güncellemeye bak</button></div>`;
+}
+/** Çalan değişince listenin tamamını yeniden çizmeden işareti taşı. */
+function secGuncelle() { const s = simdi(); for (const x of document.querySelectorAll(".ist")) x.classList.toggle("sec", !!s && x.dataset.id === s.id); }
+
+// ---- pencere, şerit --------------------------------------------------------------------------------------
+function pencere(ad, h) { S.pencere = ad; const p = $("#perde"); p.hidden = false; p.innerHTML = `<div class="pencere" role="dialog" aria-modal="true">${h}</div>`; }
+function kapat() { S.pencere = ""; $("#perde").hidden = true; $("#perde").innerHTML = ""; }
+let seritZ = 0;
+function serit(m, dugme, is) {
+  const s = $("#serit"); s.hidden = false; s.innerHTML = `<span>${e(m)}</span>${dugme ? `<button data-a="serit">${e(dugme)}</button>` : ""}`; S.seritIs = is;
+  clearTimeout(seritZ); seritZ = setTimeout(() => { s.hidden = true; }, dugme ? 6000 : 3000);
+}
+function uykuAc() {
+  const acik = D.uyku > Date.now();
+  pencere("uyku", `<h2>Uyku zamanlayıcı</h2><p>${acik ? `Radyo ${new Date(D.uyku).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} gibi susacak.` : "Süre dolunca ses yavaşça kısılır ve radyo susar."}</p>
+    <div class="dakikalar">${[15, 30, 45, 60, 90, 120].map(d => `<button data-a="uykukur" data-d="${d}">${d < 60 ? d + " dk" : d === 90 ? "1,5 saat" : d / 60 + " saat"}</button>`).join("")}</div>
+    ${acik ? `<div class="ikili"><button class="dugme hafif" data-a="uykukur" data-d="0">Zamanlayıcıyı kapat</button></div>` : ""}`);
+}
+function bilgiAc() {
+  const s = simdi(); if (!s) return;
+  const b = (s.bit || []).find(x => x > 0), sarki = D.parca;
+  pencere("bilgi", `<h2>${e(s.ad)}</h2><p>${e([turAd(s), b ? `${b} kbps, saatte yaklaşık ${Math.round(b * 0.45)} MB` : ""].filter(Boolean).join(" · ") || "Canlı yayın")}</p>
+    ${sarki ? `<div class="satir">${ik("nota")}<span class="ad"><b>${e(sarki)}</b><span>Şu an çalıyor</span></span></div>${sarkiDugme(sarki)}` : ""}
+    ${s.ev && /^https?:/i.test(s.ev) ? `<button class="satir" data-a="site">${ik("dunya")}<span class="ad"><b>Radyonun sitesini aç</b></span></button>` : ""}
+    <button class="satir" data-a="paylasist">${ik("paylas")}<span class="ad"><b>Radyoyu paylaş</b></span></button>
+    ${K.ozel.some(x => x.id === s.id) ? `<button class="satir" data-a="ozelsil">${ik("kapat")}<span class="ad"><b>Eklediğim yayını sil</b></span></button>` : `<button class="satir" data-a="gizle">${ik("goz")}<span class="ad"><b>Bu radyoyu listede gösterme</b><span>Daha bölümünden geri getirebilirsin</span></span></button>`}`);
+}
+const sarkiDugme = s => `<div class="ikili" style="margin:10px 0 12px"><button class="dugme" data-a="yt" data-m="${e(s)}">YouTube'da ara</button><button class="dugme hafif" data-a="kopya" data-m="${e(s)}">Kopyala</button></div>`;
+function sarkilarAc() {
+  const l = cozJ(yerel("sarkilar"), []) || [];
+  pencere("sarkilar", `<h2>Çalan şarkılar</h2>${l.length ? l.map(x => `<button class="satir" data-a="yt" data-m="${e(x.s)}">${ik("nota")}<span class="ad"><b>${e(x.s)}</b><span>${e(x.i)} · ${new Date(x.z).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span></button>`).join("") + `<div class="ikili" style="margin-top:12px"><button class="dugme hafif" data-a="sarkisil">Listeyi temizle</button></div>`
+    : `<p>Henüz şarkı yok. Şarkı adını gönderen radyolarda, ekran açıkken çalanlar buraya yazılır.</p>`}`);
+}
+function ekleAc() {
+  pencere("ekle", `<h2>Kendi yayınını ekle</h2><label class="alan">Radyonun adı<input id="o_ad" maxlength="60" autocomplete="off"></label>
+    <label class="alan">Yayın adresi<input id="o_url" type="url" inputmode="url" placeholder="https://…" autocomplete="off" autocapitalize="off"></label>
+    <div class="ikili"><button class="dugme hafif" data-a="kapat">Vazgeç</button><button class="dugme" data-a="ozelkaydet">Ekle ve çal</button></div>`);
+}
+
+// ---- tema ------------------------------------------------------------------------------------------------
+const gece = matchMedia("(prefers-color-scheme:dark)");
+function tema() {
+  const koyu = K.ayar.tema === "koyu" || K.ayar.tema === "oto" && gece.matches;
+  document.documentElement.dataset.tema = koyu ? "koyu" : "acik";
+  yerel("renk", 0x12323A, false);
+}
+gece.addEventListener("change", tema);
+
+// ---- eylemler ------------------------------------------------------------------------------------------------
+function favDegis(s) {
+  const i = K.fav.findIndex(x => x.id === s.id);
+  if (i >= 0) { const [x] = K.fav.splice(i, 1); serit(x.ad + " favorilerden çıktı", "Geri al", () => { if (!favMi(x.id)) K.fav.splice(i, 0, x); kaydet(); kuyrukTazele(); yuzGuncelle(); ciz(); }); }
+  else { K.fav.push(sade(s)); serit(s.ad + " favorilere eklendi"); }
+  kaydet(); kuyrukTazele(); yuzGuncelle();
+  if (S.sekme === "fav") { if (K.fav.length < 2) S.duzen = false; ciz(); }
+  else for (const x of document.querySelectorAll(".ist")) if (x.dataset.id === s.id) { const f = favMi(s.id), b = x.querySelector(".simge"); b.classList.toggle("acik", f); b.setAttribute("aria-pressed", f); b.innerHTML = ik("kalp", f); }
+}
+function tasi(i, y) { const j = i + y; if (j < 0 || j >= K.fav.length) return; [K.fav[i], K.fav[j]] = [K.fav[j], K.fav[i]]; kaydet(); kuyrukTazele(); const t = $("#ekran").scrollTop; ciz(); $("#ekran").scrollTop = t; }
+const A = {
+  sekme: d => { S.sekme = d.s; S.duzen = false; ciz(); },
+  tur: d => { S.tur = S.tur === d.t ? "" : d.t; for (const b of document.querySelectorAll(".turler button")) b.setAttribute("aria-pressed", b.dataset.t === S.tur); listeCiz(); $("#ekran").scrollTop = 0; },
+  calsatir: d => { const l = LISTE[d.k], s = l && l[+d.i]; if (!s) return; if (simdi() && simdi().id === s.id && D.durum === "caliyor") return bilgiAc(); cal(l, +d.i); },
+  bant: d => { if (+d.i === K.sira && caliyorMu()) return; cal(K.kuyruk, +d.i); },
+  fav: d => { const s = LISTE[d.k][+d.i]; if (s) favDegis(s); }, favsimdi: () => { if (simdi()) favDegis(simdi()); },
+  yukari: d => tasi(+d.i, -1), asagi: d => tasi(+d.i, 1), duzen: () => { S.duzen = !S.duzen; ciz(); },
+  cal: calDugme, onceki: () => gec(-1), sonraki: () => gec(1), bilgi: bilgiAc, uyku: () => { if (!caliyorMu()) return serit("Önce bir radyo çal"); uykuAc(); },
+  uykukur: d => { yerel("uyku", +d.d); D = { ...D, uyku: +d.d ? Date.now() + d.d * 60000 : 0 }; uykuYaz(); kapat(); serit(+d.d ? "Radyo " + (d.d < 60 ? d.d + " dakika" : d.d / 60 + " saat").replace(".", ",") + " sonra susacak" : "Zamanlayıcı kapandı"); },
+  kapat, serit: () => { $("#serit").hidden = true; if (S.seritIs) S.seritIs(); },
+  dunyadaara: () => { S.dunya = { ara: S.ara, ulke: "", l: null, hata: "" }; S.sekme = "dunya"; ciz(); }, dunyayenile: dunyaAra,
+  sarkilar: sarkilarAc, sarkisil: () => { yerel("sarkilariSil"); sarkilarAc(); }, ekle: ekleAc,
+  yt: d => { if (yerel("ac", "https://www.youtube.com/results?search_query=" + encodeURIComponent(d.m)) === false) serit("YouTube açılamadı"); },
+  kopya: d => { yerel("kopyala", d.m); serit("Kopyalandı"); }, site: () => yerel("ac", simdi().ev),
+  paylasist: () => yerel("paylas", `${simdi().ad}${/^https?:/i.test(simdi().ev || "") ? "\n" + simdi().ev : ""}`),
+  gizle: () => { const s = simdi(); K.gizli.push(s.id); K.fav = K.fav.filter(x => x.id !== s.id); kaydet(); kapat(); yuzGuncelle(); ciz(); serit(s.ad + " gizlendi", "Geri al", () => { K.gizli = K.gizli.filter(x => x !== s.id); kaydet(); ciz(); }); },
+  gizliac: () => { K.gizli = []; kaydet(); ciz(); serit("Gizlenen radyolar geri geldi"); },
+  ozelkaydet: () => {
+    const ad = adTemizle($("#o_ad").value), url = $("#o_url").value.trim();
+    if (!ad) return serit("Radyonun adını yaz"); if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) return serit("Adres http:// ya da https:// ile başlamalı");
+    const s = { id: "ozel-" + Date.now().toString(36), ad, url: [url], bit: [0], logo: "", tur: [], ev: "" };
+    K.ozel.unshift(s); K.fav.push(s); kaydet(); kapat(); S.sekme = "fav"; ciz(); cal(K.fav, K.fav.length - 1); ciz();
+  },
+  ozelsil: () => { const s = simdi(); K.ozel = K.ozel.filter(x => x.id !== s.id); K.fav = K.fav.filter(x => x.id !== s.id); kaydet(); kapat(); ciz(); yuzGuncelle(); serit(s.ad + " silindi"); },
+  ayar: d => { K.ayar[d.k] = !K.ayar[d.k]; kaydet(); if (d.k === "ekran") yerel("ekranAcik", K.ayar.ekran); document.querySelector(`[data-a=ayar][data-k=${d.k}]`).setAttribute("aria-checked", K.ayar[d.k]); },
+  rehber: async () => { serit("Liste yenileniyor…"); const t = await rehberYukle(true); serit(t ? TR.length + " radyo hazır" : "Rehbere ulaşılamadı, eldeki liste duruyor"); if (S.sekme === "daha") ciz(); },
+  bak: () => { yerel("guncellemeBak"); serit("Bakılıyor…"); setTimeout(() => { if (S.sekme === "daha" && !S.pencere) ciz(); }, 4000); },
+  yukle: () => yerel("yenidenYukle"), apkkur: () => { if (yerel("apkKur") === false) serit("Kurulum açılamadı"); }
+};
+document.addEventListener("click", ev => {
+  if (ev.target.id === "perde") return kapat();
+  const b = ev.target.closest("[data-a]"); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset);
+});
+let araZ = 0;
+document.addEventListener("input", ev => {
+  if (ev.target.id === "f_ara") { S.ara = ev.target.value; clearTimeout(araZ); araZ = setTimeout(listeCiz, 120); }
+  if (ev.target.id === "f_dunya") { S.dunya.ara = ev.target.value; clearTimeout(araZ); araZ = setTimeout(dunyaAra, 600); }
+});
+document.addEventListener("change", ev => {
+  if (ev.target.id === "f_ulke") { S.dunya.ulke = ev.target.value; dunyaAra(); }
+  if (ev.target.id === "f_tema") { K.ayar.tema = ev.target.value; kaydet(); tema(); }
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.target.blur(); if (ev.target.id === "o_url") A.ozelkaydet(); } if (ev.key === "Escape" && S.pencere) kapat(); });
+document.addEventListener("error", ev => { if (ev.target.tagName === "IMG") ev.target.remove(); }, true);     // açılmayan logo yerine baş harfler
+addEventListener("resize", () => ortala(false));
+
+window.geri = () => { if (S.pencere) { kapat(); return true; } if (S.duzen) { S.duzen = false; ciz(); return true; } const ilk = K.fav.length ? "fav" : "tr"; if (S.sekme !== ilk) { S.sekme = ilk; ciz(); return true; } return false; };
+window.ondeGeldi = () => { const d = cozJ(yerel("durum"), null); if (d) window.durumGeldi(d); rehberYukle(); };
+window.guncellemeHazir = () => { S.yeniArayuz = true; if (!S.pencere && document.activeElement.tagName !== "INPUT") { const t = $("#ekran").scrollTop; ciz(); $("#ekran").scrollTop = t; } };
+window.apkHazir = window.guncellemeHazir;
+
+// ---- açılış ---------------------------------------------------------------------------------------------------
+tema(); yuzKur(); if (K.ayar.ekran) yerel("ekranAcik", true);
+ciz(); bantCiz(); window.durumGeldi(D);
+rehberYukle().then(() => { if (!K.kuyruk.length) bantCiz(); yuzGuncelle(); });
