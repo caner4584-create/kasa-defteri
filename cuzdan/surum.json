@@ -18,11 +18,11 @@
   "eski.js": "974b531fb93d716d9fc61405c0733e71ab5f6abd7c70c67b6ce12d72d2d25c5e",
   "ikon.js": "a40b2cf25924bb1e9a0d146cfbeeb09b4fc5cc3399b11e6261ac7e46a2807d9d",
   "index.html": "34449c35f0e437b3c9c2a1f10b081e20cf1343d3a290bf6e21a520ccf0d376be",
-  "stil.css": "48dfaaba74628daccf0236101f04fb47b61eb8c313e059bcd06b5bf6ef57791f",
-  "uyg.js": "078665c6d2510b534bab1e908b834b8b2a2cd610a204532ad1356e6fedd9218d",
-  "veri.js": "ea0b976283e3b68922dd81c05d8c9816d2cbeef7226b94d8b89300ac22f58e52"
+  "stil.css": "6c523aec351a70ab310833913a4440960d8a82e75cacae6c50b04a274c9214f3",
+  "uyg.js": "7a839a09f63ceeb2c783567526cdc74e66190ebac427b58a4e8f4d88d6c13d3f",
+  "veri.js": "fd71c6854fc7efaaf5a4b5f070f5aa07050b7c936567d4dfe71f0059a7fe05b7"
  },
  "enAzKopru": 2,
- "surum": 39,
+ "surum": 40,
  "uygulama": "cuzdan"
 }

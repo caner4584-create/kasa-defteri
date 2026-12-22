@@ -10,11 +10,11 @@
  "dosyalar": {
   "index.html": "5d3573642d581186a6595ce69795c4ac324e414fcc0362e1b9084e109c7cfc2b",
   "rehber.js": "3165664076898940d16598da485e728387e9829fbef313213b746eedc14a2a40",
-  "stil.css": "ccde5ec2306f3f104121144b61b5edc4544492d416df8564853f8ac67ef3f951",
+  "stil.css": "899babcc1f9191c3d4a383adb8347e122c9bb19f42d5049ff2b759b1c6d2ecfd",
   "tohum.json": "5b9e67c1d22d638db529464f64715f49b3b5e4472eb6e98ac725cd9f46c78278",
-  "uyg.js": "66bd82ed84498e1ae81ff9bb24b8f258c39471fea69b3a94918352993fa08f5f"
+  "uyg.js": "3ee4e7cb97662d4644713661fcae25b8adba4ff47f903d0ecffe3f0b6c0c153d"
  },
  "enAzKopru": 1,
- "surum": 4,
+ "surum": 5,
  "uygulama": "radyo"
 }

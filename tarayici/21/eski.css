@@ -1,0 +1,52 @@
+/* arac/eskicss.py üretir, elle değiştirme */
+.ust>*+*{margin-left:10px}.ust>.yazidan-once{margin-right:10px}
+.alt-dugmeler>*+*{margin-left:10px}.alt-dugmeler>.yazidan-once{margin-right:10px}
+.dugme>*+*{margin-left:8px}.dugme>.yazidan-once{margin-right:8px}
+.dugmeler>*{margin-right:10px;margin-bottom:10px}.dugmeler>:last-child{margin-right:0}
+.tust>*+*{margin-left:10px}.tust>.yazidan-once{margin-right:10px}
+.talt>*+*{margin-top:12px}
+.cipler>*+*{margin-left:8px}.cipler>.yazidan-once{margin-right:8px}
+.satir2>*+*{margin-left:10px}.satir2>.yazidan-once{margin-right:10px}
+.sy.ekle>*+*{margin-top:6px}
+.baslik>*+*{margin-left:10px}.baslik>.yazidan-once{margin-right:10px}
+.secim>*+*{margin-left:14px}.secim>.yazidan-once{margin-right:14px}
+#bekle>*+*{margin-top:14px}
+.kmod>*+*{margin-top:6px}
+.ara-satir>*+*{margin-left:8px}.ara-satir>.yazidan-once{margin-right:8px}
+.arac-satir>*+*{margin-left:8px}.arac-satir>.yazidan-once{margin-right:8px}
+.arac-satir .cip>*+*{margin-left:6px}.arac-satir .cip>.yazidan-once{margin-right:6px}
+.kaydir>*+*{margin-left:14px}.kaydir>.yazidan-once{margin-right:14px}
+#kilit>*+*{margin-top:18px}
+.uyari>*+*{margin-left:10px}.uyari>.yazidan-once{margin-right:10px}
+.qrbant .qd>*{margin-right:8px;margin-bottom:8px}.qrbant .qd>:last-child{margin-right:0}
+.fbilgi>*+*{margin-left:12px}.fbilgi>.yazidan-once{margin-right:12px}
+.mozet>*+*{margin-left:12px}.mozet>.yazidan-once{margin-right:12px}
+.mtablo>div>*+*{margin-left:10px}.mtablo>div>.yazidan-once{margin-right:10px}
+.odeme>*+*{margin-left:10px}.odeme>.yazidan-once{margin-right:10px}
+.odeme button>*+*{margin-left:5px}.odeme button>.yazidan-once{margin-right:5px}
+.dsatir>*+*{margin-left:10px}.dsatir>.yazidan-once{margin-right:10px}
+.cuzdan>*+*{margin-left:10px}.cuzdan>.yazidan-once{margin-right:10px}
+.cuzdan button>*+*{margin-left:5px}.cuzdan button>.yazidan-once{margin-right:5px}
+.belge-not>*+*{margin-left:10px}.belge-not>.yazidan-once{margin-right:10px}
+.satir-kutu>*+*{margin-left:8px}.satir-kutu>.yazidan-once{margin-right:8px}
+.mfirma>*+*{margin-left:10px}.mfirma>.yazidan-once{margin-right:10px}
+.mgrafik>*+*{margin-left:8px}.mgrafik>.yazidan-once{margin-right:8px}
+[style*="gap:2px"][style*="flex"]>*+*{margin-left:2px}[style*="gap:2px"][style*="column"]>*+*{margin-left:0;margin-top:2px}
+[style*="gap:3px"][style*="flex"]>*+*{margin-left:3px}[style*="gap:3px"][style*="column"]>*+*{margin-left:0;margin-top:3px}
+[style*="gap:4px"][style*="flex"]>*+*{margin-left:4px}[style*="gap:4px"][style*="column"]>*+*{margin-left:0;margin-top:4px}
+[style*="gap:5px"][style*="flex"]>*+*{margin-left:5px}[style*="gap:5px"][style*="column"]>*+*{margin-left:0;margin-top:5px}
+[style*="gap:6px"][style*="flex"]>*+*{margin-left:6px}[style*="gap:6px"][style*="column"]>*+*{margin-left:0;margin-top:6px}
+[style*="gap:7px"][style*="flex"]>*+*{margin-left:7px}[style*="gap:7px"][style*="column"]>*+*{margin-left:0;margin-top:7px}
+[style*="gap:8px"][style*="flex"]>*+*{margin-left:8px}[style*="gap:8px"][style*="column"]>*+*{margin-left:0;margin-top:8px}
+[style*="gap:9px"][style*="flex"]>*+*{margin-left:9px}[style*="gap:9px"][style*="column"]>*+*{margin-left:0;margin-top:9px}
+[style*="gap:10px"][style*="flex"]>*+*{margin-left:10px}[style*="gap:10px"][style*="column"]>*+*{margin-left:0;margin-top:10px}
+[style*="gap:11px"][style*="flex"]>*+*{margin-left:11px}[style*="gap:11px"][style*="column"]>*+*{margin-left:0;margin-top:11px}
+[style*="gap:12px"][style*="flex"]>*+*{margin-left:12px}[style*="gap:12px"][style*="column"]>*+*{margin-left:0;margin-top:12px}
+[style*="gap:13px"][style*="flex"]>*+*{margin-left:13px}[style*="gap:13px"][style*="column"]>*+*{margin-left:0;margin-top:13px}
+[style*="gap:14px"][style*="flex"]>*+*{margin-left:14px}[style*="gap:14px"][style*="column"]>*+*{margin-left:0;margin-top:14px}
+[style*="gap:15px"][style*="flex"]>*+*{margin-left:15px}[style*="gap:15px"][style*="column"]>*+*{margin-left:0;margin-top:15px}
+[style*="gap:16px"][style*="flex"]>*+*{margin-left:16px}[style*="gap:16px"][style*="column"]>*+*{margin-left:0;margin-top:16px}
+[style*="gap:17px"][style*="flex"]>*+*{margin-left:17px}[style*="gap:17px"][style*="column"]>*+*{margin-left:0;margin-top:17px}
+[style*="gap:18px"][style*="flex"]>*+*{margin-left:18px}[style*="gap:18px"][style*="column"]>*+*{margin-left:0;margin-top:18px}
+[style*="gap:19px"][style*="flex"]>*+*{margin-left:19px}[style*="gap:19px"][style*="column"]>*+*{margin-left:0;margin-top:19px}
+[style*="gap:20px"][style*="flex"]>*+*{margin-left:20px}[style*="gap:20px"][style*="column"]>*+*{margin-left:0;margin-top:20px}
