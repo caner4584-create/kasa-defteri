@@ -1,20 +1,20 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.2",
-   "dosya": "tatliradyo-3.apk",
-   "kod": 3,
-   "sha256": "a613dd3dd1356a9dfcb4c9e154a4582dbd8003fe433f4641c68adbf442e350a4"
+   "ad": "1.3",
+   "dosya": "tatliradyo-4.apk",
+   "kod": 4,
+   "sha256": "96a44da009b3f7b7350204db7dfda9574df6932989f6f7ada6594c15f00f25d8"
   }
  },
  "dosyalar": {
   "index.html": "5d3573642d581186a6595ce69795c4ac324e414fcc0362e1b9084e109c7cfc2b",
   "rehber.js": "6df5466cc2be35629a291b0fbe5b67c2eb812bd2417be22fe27501a9ff0911af",
-  "stil.css": "db30295ca6703be7159f8475c8eab6aeb2e200084fa06d5dd9b9c69395c37cb4",
+  "stil.css": "a2f33fa501ec49132294b0e816cb61ee858c318ec269048a1862f1265dcc612d",
   "tohum.json": "7ffb3f9a9a52460905676fcf2422e263ceb381084f25bf8c37d64ff7a3ab46a6",
-  "uyg.js": "4571d3660ae551aa434f1e4e0329f96b09d78b9407d9c53bc685bce9cf12e46c"
+  "uyg.js": "43a518551a7c06bf3428e10b17c59a25f06abd085fc70da6a6f889cc4d287a4e"
  },
  "enAzKopru": 1,
- "surum": 10,
+ "surum": 11,
  "uygulama": "radyo"
 }
