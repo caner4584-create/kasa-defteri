@@ -1,0 +1,19 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "tatlipodcast-1.apk",
+   "kod": 1,
+   "sha256": "9fed22de69a1248da9cd47cf1cb9d86751d08f1bc202fc0971aefd0394a95f13"
+  }
+ },
+ "dosyalar": {
+  "bolum.js": "f77a8e39b0853820ed9056ca5c700930a4588a02df62066d4d753d086bdbefdd",
+  "index.html": "89e427831b5139f763a895df041f302c3d875e43664eebbe1e96a896ec4748f4",
+  "stil.css": "d70ad1e223ab6755ac736cb6493152d66d0ef88ff7d1d2bb146b533a32fe975d",
+  "uyg.js": "7926fd55f024551b397fc6357102f41fcea12fe904dc88bfe1cff97a733bf7d8"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "podcast"
+}
