@@ -1,19 +1,20 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "tatlipodcast-1.apk",
-   "kod": 1,
-   "sha256": "9fed22de69a1248da9cd47cf1cb9d86751d08f1bc202fc0971aefd0394a95f13"
+   "ad": "1.1",
+   "dosya": "tatlipodcast-2.apk",
+   "kod": 2,
+   "sha256": "05857cb1d52f6e9be70180167bed29b10479761cbe6f54d313d22d24a4f6ebed"
   }
  },
  "dosyalar": {
-  "bolum.js": "f77a8e39b0853820ed9056ca5c700930a4588a02df62066d4d753d086bdbefdd",
-  "index.html": "89e427831b5139f763a895df041f302c3d875e43664eebbe1e96a896ec4748f4",
-  "stil.css": "d70ad1e223ab6755ac736cb6493152d66d0ef88ff7d1d2bb146b533a32fe975d",
-  "uyg.js": "7926fd55f024551b397fc6357102f41fcea12fe904dc88bfe1cff97a733bf7d8"
+  "bolum.js": "4324c61eb75f2c9b4d6891b79af598511613d3c3f21883c172bac7d0632babcd",
+  "ek.js": "6ade341d979fe5a43e79e56a7403c36b523daf9123d5f57f3df7961c0a55a9d3",
+  "index.html": "6cd3308ad0e1f95893ef66682d864e06be9ea9c164cc9229739d7862ea5e963f",
+  "stil.css": "174c3313cc1dcdcc552fee000ee307046a9bf034e07e36d43abc306f83124671",
+  "uyg.js": "b74aecb405b6a89da8a8c952d8c1a54a16d179b780c9cd2bd3e859f3cfdd0dfa"
  },
  "enAzKopru": 1,
- "surum": 1,
+ "surum": 2,
  "uygulama": "podcast"
 }
