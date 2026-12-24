@@ -1,10 +1,10 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "canlidunya-1.apk",
-   "kod": 1,
-   "sha256": "2795a4100f1aa37836c6bb34a2ad88539a7712f43b4fa7b7b298a95976e26e4c"
+   "ad": "1.1",
+   "dosya": "canlidunya-2.apk",
+   "kod": 2,
+   "sha256": "ee4c9b3a9f7d90ac3f74c84ad0eebf909d94bbe42ed9292b0dda820105ffb31c"
   }
  },
  "dosyalar": {
@@ -12,12 +12,12 @@
   "harita.json": "0b3a26b7c94aba0eba26a6cd39c3a64e8f22c22838f9fe7821a4db4b1240912e",
   "index.html": "5d7cd50af58fc5d2a2291e7f55bb4d8225b4d490cdebcc6c25b5d3f9cb798467",
   "kure.js": "66c6788ff8a4b7ac0f4d2a6a7f1932623574468ce28a9da1bab9387cd0c54350",
-  "stil.css": "d4266ffb01555241604b747d36c6ad662fae87cfdc40dc36c86e44ee2a2ffdc9",
+  "stil.css": "92cf3bca800cec6a34d8557839adae0528f8ad66df62eb487dd53340ddcb8652",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "f512ebd2eff4a256dd63e619d8761094e4ec746f4d6f9ef4b992164669d9517d"
+  "uyg.js": "1e38cca7448ce0c4076a8d0c8e1c97af658a90087773249182add2385ee8924b"
  },
- "enAzKopru": 1,
- "surum": 1,
+ "enAzKopru": 2,
+ "surum": 2,
  "uygulama": "dunya"
 }
