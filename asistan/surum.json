@@ -8,18 +8,19 @@
   }
  },
  "dosyalar": {
-  "ekstra.js": "55512572a577f5d01984cf8eeab87cb6fa577f7451b0ef20da833d1727dfcee0",
-  "index.html": "8d1666d21cbd5433e9d851509c7bad215b3835bf6c2a8ac7ea0bf9a696ac0aa5",
-  "komut.js": "aeaae53e77b397b73c2db74bd004b0496faef2eecffc17a286287e2239c1aa78",
+  "devam.js": "56ec03ab6f6659d88c57000d4dc63f5e8729f13b4a1d36e21193050526587390",
+  "ekstra.js": "9de88d51a312cedc75bb7306f812abd83710c6971751b6da43061ccddad36242",
+  "index.html": "5ee74206184c36bdeb558ace37d50471bb3a63b07650cdfc3ea7de67754ccd4d",
+  "komut.js": "2d9ca56cb7d9936fa4b981f6e1efe5108690a9b4bfd593871a8b0997a62c2df7",
   "stil.css": "80a539d3447b5dc7bb2051a33571e9c4c7435615305b673e12cd1eaa473c9ce2",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "efa6a9ec977e44dca098dce813675d2f58eee6f702d6d08f2e5e71e4bcb643ed",
+  "uyg.js": "36c0fa9d7014b2b3e72f9ee8eee2067104b05a320915a774b4b6dae0ff11bc9a",
   "uygara.js": "4e345ff451b94b83a4e82ad56a4e04ab048da3d004413313c48c2e0542fb4297",
   "yap.js": "d8c149478e92469d2004d8eb3a4dae1bdc4296b2861f519acc52b996d3f88441",
   "zaman.js": "3984f7caa03516549e062e5331966fc3a5d36fd6497e7dd055cdf411ca26d41c"
  },
  "enAzKopru": 2,
- "surum": 2,
+ "surum": 3,
  "uygulama": "asistan"
 }
