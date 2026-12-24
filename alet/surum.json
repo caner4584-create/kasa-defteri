@@ -1,25 +1,26 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "tatlialetcantasi-1.apk",
-   "kod": 1,
-   "sha256": "955a95c8db867bbc3dd75333a16b0fba39f43d9d0e9d219915c632dea4697445"
+   "ad": "1.1",
+   "dosya": "tatlialetcantasi-2.apk",
+   "kod": 2,
+   "sha256": "f68266cd919348525e8532a65a85d35a1852ce187b2a03d3af7e1656c378985a"
   }
  },
  "dosyalar": {
-  "alet2.js": "51866bbd4cbd8eddc5d3df48213c18bb276c3381b4273d7be0beff6ca4e64ecd",
+  "alet2.js": "0e65f8b5a08708da9435476178acf65a40576bfeceea25349ba4d7708f270cb7",
   "alet3.js": "53ce45c6339d7f3cd4b69c12283ed23fa4485d9eec0bbcfb2f378d4a8c0f052e",
-  "aletler.js": "1a0e3a33b0bd027130827bb45ffca7630c25f254732234090d99c2d5d0613711",
-  "index.html": "a5eb540471b6184b122a6a29a69987dba4c1cb0b1800c6ade0284bb997906e2a",
+  "alet4.js": "039be8778f4f397bae9d6a1aedaf135f42d28862ba5ca4b732e4029f71bf6e16",
+  "aletler.js": "9137ebf1a636d3f36355cadf67c6208cba91b61d1fffb4f3ade4587694c816ae",
+  "index.html": "13f8d92e181ab9021900f04e1ecf2a751c8e46b0a0cc9911e82e9770a0538539",
   "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
   "qr.js": "0122458043c52c6bd6ba185e159a55debcd4d36408864e3502383439e612139b",
-  "stil.css": "e4cc6b5cc7a67c94bde45c5dad17973db1c1d8325f9687814dbd1e81a708c0d9",
+  "stil.css": "7a9198155093afe1f45bb5de4af048a49808e0ce52bc2cc30c7be878fb551f98",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "75c2940fafef468ccc957666e4882beaa15d00ce27a16e2592ef818f199eddb4"
+  "uyg.js": "2a7ee75f7beb578f1c1fa51fb8ccc2336ba6788659f20bfcedd351856efbeeb2"
  },
  "enAzKopru": 1,
- "surum": 3,
+ "surum": 4,
  "uygulama": "alet"
 }
