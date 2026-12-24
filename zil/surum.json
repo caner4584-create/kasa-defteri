@@ -1,20 +1,21 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "tatlizil-1.apk",
-   "kod": 1,
-   "sha256": "e16412f6f8ab23d90d9f8afa1af59b881c2dc72d026d083417c9022b97cb3a57"
+   "ad": "1.1",
+   "dosya": "tatlizil-2.apk",
+   "kod": 2,
+   "sha256": "8d7e3e659a913f57cea63328a3b673d1e3c1dfbec8d2b0a48357e730c30478ad"
   }
  },
  "dosyalar": {
-  "index.html": "979fdc7c3588fd6ab3876d4c271c47fedeb6ccaddbba824fa6bc6c33f0fa43d0",
+  "index.html": "19f7dad758b981ffd285879e01c52316a78dfe7c5da102d9cef12a3311acc37a",
+  "melodi.js": "61f2f2e9dcff92277dff019016fbf99c86eed6860320df8e0fb282ea671277ff",
   "stil.css": "6d859379af325c4dcc1f5837bb43d105ca5621c63bcfce367691b98349930fd3",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "13d1c21e62c2fab35d993ac84f65e475419922faa31f5a614a19495596998215"
+  "uyg.js": "5949a06f43b754139668f6ad87a9a173e50e5d9cdd4312e82b98ff9617f44c00"
  },
- "enAzKopru": 1,
- "surum": 1,
+ "enAzKopru": 2,
+ "surum": 2,
  "uygulama": "zil"
 }
