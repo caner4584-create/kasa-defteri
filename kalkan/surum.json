@@ -1,23 +1,23 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.3",
-   "dosya": "tatlikalkan-4.apk",
-   "kod": 4,
-   "sha256": "9e7d03046df5b57686a806b56d50b85339a0847ae006bd3f917d445af003b06e"
+   "ad": "1.4",
+   "dosya": "tatlikalkan-5.apk",
+   "kod": 5,
+   "sha256": "2bde7f168d5b6c3011473b41148f630ca9d8fdb1ae7998a3b44448d52a99e0a8"
   }
  },
  "dosyalar": {
   "index.html": "04f5720ef9c6bf8f8576198fa47096c37287a077ffb9908375633b2bc13b5a39",
   "liste.js": "3c7ddb149631a79f632ef9dc851890d654e2434ac16a037d9a2179a5a2621fea",
-  "program.js": "c44d9cb420750a6bd56c8067f40c2bad8ef6f8da2cab638027053fac4cee3b3c",
+  "program.js": "171f5b74f6b83bcd91a9b78a5f5458da42fd9ab651a66baaabc09dcf3c2cd72b",
   "rapor.js": "07554595a9e1d0d43120c6cd885a2b98a137a59c24135d3ac64bf4099d3c032c",
   "stil.css": "c1650534737783f3b6bd39238eefba59e6feb12e27f18f6dcbc0022135aef890",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
-  "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "f89ee3202b78ebed033929603cede2dec2005492e6024576b423c1b12f25b92c"
+  "temel.js": "83e00ebb8afd4b3d5918b8bcc2f52a75b8e8cd7b220b48b8087c04a72a0ac9fe",
+  "uyg.js": "89e03582a28b39bd61919e35e21308bcabe9d41e2ea59668ddb093037a87798c"
  },
  "enAzKopru": 3,
- "surum": 4,
+ "surum": 5,
  "uygulama": "kalkan"
 }
