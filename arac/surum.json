@@ -1,21 +1,21 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.2",
-   "dosya": "tatliarac-3.apk",
-   "kod": 3,
-   "sha256": "85c9e7feef84c683c6483aefede7c2ff1d02a23b925033e4fd1eddd74d276923"
+   "ad": "1.3",
+   "dosya": "tatliarac-4.apk",
+   "kod": 4,
+   "sha256": "4eccdb894ab25753c357f568a50c89927a9309a1ac505f35d5c77ae21b42447d"
   }
  },
  "dosyalar": {
   "index.html": "4845b778cf5d627a500c024112c0560f1d5fdb65828b16193a8f1770ee5d237d",
   "masraf.js": "a7cae94d484a88ff7be52c541731856663efc321758ffe8191bebb1626ec9964",
-  "stil.css": "a1fddfc4f014ea81a24d54e944c3b82f22e2a8574a3a5c54622bc77e4edab9ab",
+  "stil.css": "e54c1962d04718431b2c6fd07033c0ff214bc4f5dac7f164b26dc0d557d0de6a",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "da64056dce53f898523e9419bf7eb11e24c4d8fe0b05c22ddc24099a703b61f9"
+  "uyg.js": "263f94f99716b38a13521016356c3e3804ef07b6f1a05d67cb5671ca02a36bc5"
  },
  "enAzKopru": 2,
- "surum": 5,
+ "surum": 6,
  "uygulama": "arac"
 }
