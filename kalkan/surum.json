@@ -1,0 +1,20 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "tatlikalkan-1.apk",
+   "kod": 1,
+   "sha256": "f9381e62a858106d80a83915aefde3a281347e1a529eca36213bee4d90e6b284"
+  }
+ },
+ "dosyalar": {
+  "index.html": "7ff372f534fdfde1c2c633a77f0783ab6cc7f82d1d9234c1834519fb869cc3d9",
+  "stil.css": "bf45fe8f91870dba7ccba84e5c7c98f75377a659c7149a60ce089b8762be6b75",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
+  "uyg.js": "cbd3195643b24b1c869b9d7972a071115872adfd77809850f01bacebf8009c40"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "kalkan"
+}
