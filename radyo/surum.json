@@ -1,22 +1,22 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.6",
-   "dosya": "tatliradyo-7.apk",
-   "kod": 7,
-   "sha256": "1380c639a6b9d05b25cefa0a7bb54357d983b7b3672ea78d2e74d34a5e90583e"
+   "ad": "1.7",
+   "dosya": "tatliradyo-8.apk",
+   "kod": 8,
+   "sha256": "820d8ed13ed4886051afcd52f634c7e3c90084686a158aa11bc01b088c1b1ab3"
   }
  },
  "dosyalar": {
-  "harita.js": "da3b6446f320bc18b79047fc7300c46ff51f08942d5a38c439fb0ddbf78b8717",
+  "harita.js": "788e750d050ce04859c15bb7790bc5cf28f4edff2cb3cf2bc56723c43376bd9f",
   "harita.json": "0b3a26b7c94aba0eba26a6cd39c3a64e8f22c22838f9fe7821a4db4b1240912e",
   "index.html": "d4c22fde67e36819dbe62356eb032a29ca10060f3ad7a174d778532146a16ace",
   "rehber.js": "6df5466cc2be35629a291b0fbe5b67c2eb812bd2417be22fe27501a9ff0911af",
   "stil.css": "6c188ef48ba95e22a940840ff6082b35f2e559d43b7a9e87b651c0a3d6ed28c2",
   "tohum.json": "7ffb3f9a9a52460905676fcf2422e263ceb381084f25bf8c37d64ff7a3ab46a6",
-  "uyg.js": "3efc1708ca8ea8bc6f73858b0d0c00251bc9c70fcdd8aa9bd1ca6c95c5f83924"
+  "uyg.js": "9ddd0e0555a511334f64d57ec267734b917f2fce95bbaf559ed115aea0580afc"
  },
  "enAzKopru": 1,
- "surum": 16,
+ "surum": 17,
  "uygulama": "radyo"
 }
