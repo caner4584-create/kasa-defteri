@@ -9,16 +9,17 @@
  },
  "dosyalar": {
   "alet2.js": "51866bbd4cbd8eddc5d3df48213c18bb276c3381b4273d7be0beff6ca4e64ecd",
+  "alet3.js": "53ce45c6339d7f3cd4b69c12283ed23fa4485d9eec0bbcfb2f378d4a8c0f052e",
   "aletler.js": "1a0e3a33b0bd027130827bb45ffca7630c25f254732234090d99c2d5d0613711",
-  "index.html": "ed238dab4217de5d5cd030004bd6aa6be39f1adecf06261e8da94ed07b7a2cfa",
+  "index.html": "a5eb540471b6184b122a6a29a69987dba4c1cb0b1800c6ade0284bb997906e2a",
   "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
   "qr.js": "0122458043c52c6bd6ba185e159a55debcd4d36408864e3502383439e612139b",
-  "stil.css": "93525a13c49ca84f16d0a636211fa9acf9ddb3a0fb891c01577069e0cb2ac7e9",
+  "stil.css": "e4cc6b5cc7a67c94bde45c5dad17973db1c1d8325f9687814dbd1e81a708c0d9",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "daf51e2565921d8f069a12e7d759ee409bb67d4f08d954083ec6cd49d8885b37"
+  "uyg.js": "75c2940fafef468ccc957666e4882beaa15d00ce27a16e2592ef818f199eddb4"
  },
  "enAzKopru": 1,
- "surum": 2,
+ "surum": 3,
  "uygulama": "alet"
 }
