@@ -1,0 +1,21 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "esnafhesapmakinesi-1.apk",
+   "kod": 1,
+   "sha256": "868136943f5b3cd3745a99694ef1d33ba5f2a325f73c995c36b53300f0c80f6c"
+  }
+ },
+ "dosyalar": {
+  "hesap.js": "2a7af247a5c87bc18d97eeea33eb14566d466a74638799d2c1cf18ddad3dd702",
+  "index.html": "ca4d3fb70a9be0bc851814f2107defbcfc71b29474a183d385e9a45d9e9713a3",
+  "stil.css": "229ecda5f80c6165466e4b3ffff1b0832170115019a9e6c8ef4ba2206eb2dd70",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
+  "uyg.js": "90e9c1089b5cb6fba58a7e687b8ebe3949acad882216362542679e9bf34ee363"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "esnaf"
+}
