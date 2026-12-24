@@ -8,14 +8,15 @@
   }
  },
  "dosyalar": {
+  "defter.js": "7f05d80e4901b83500a134af92a0a23b2a9df25bfbf89d6fcfa81d50bbed7b61",
   "hesap.js": "43c390ffafdd69b9ab80ca9245b0dbd6829fd589f3586c5f2a584893a8e54fea",
-  "index.html": "ca4d3fb70a9be0bc851814f2107defbcfc71b29474a183d385e9a45d9e9713a3",
-  "stil.css": "d34e084b336a9569525643185dc3dbbd9685b06184fd110704fc6c9bca0fe0e6",
+  "index.html": "071fc7d6b67fb6f2ac93f4178d6b0b28a75392c9d50e9e1f74df57291e1debee",
+  "stil.css": "6b90c809b476878a17af69abe12fb7c4a416f122b2c7f8906e96cc5445ae25e5",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "a45b9d674585b0f9e4b1c6a27c127771422591ccaeee8407796d8032e548cfb7",
-  "uyg.js": "c134c973c995f16597ffaecd66feec0b1dcb5f06abce48009e789fe84a3c65f0"
+  "uyg.js": "4cd93a8b010547001817e02c1919e327012756f4e8202b42be9b53cbb00728b7"
  },
  "enAzKopru": 1,
- "surum": 2,
+ "surum": 3,
  "uygulama": "esnaf"
 }
