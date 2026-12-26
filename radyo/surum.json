@@ -1,22 +1,23 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.7",
-   "dosya": "tatliradyo-8.apk",
-   "kod": 8,
-   "sha256": "820d8ed13ed4886051afcd52f634c7e3c90084686a158aa11bc01b088c1b1ab3"
+   "ad": "1.8",
+   "dosya": "tatliradyo-9.apk",
+   "kod": 9,
+   "sha256": "1a5cbc56c542e3a87efb55cbfc91f4ae33a96af7ef055e8db96594f1effd51a2"
   }
  },
  "dosyalar": {
+  "ek.js": "55ec435c5c8f2df1a93be8c5a32ba1bbe1b408d411ce8286d45ef8fe092ae25e",
   "harita.js": "788e750d050ce04859c15bb7790bc5cf28f4edff2cb3cf2bc56723c43376bd9f",
   "harita.json": "0b3a26b7c94aba0eba26a6cd39c3a64e8f22c22838f9fe7821a4db4b1240912e",
-  "index.html": "d4c22fde67e36819dbe62356eb032a29ca10060f3ad7a174d778532146a16ace",
+  "index.html": "4086add1f14e81d7d4ac9906f385deb335ed2a58eeb692fc51bd3698136a5895",
   "rehber.js": "6df5466cc2be35629a291b0fbe5b67c2eb812bd2417be22fe27501a9ff0911af",
-  "stil.css": "6c188ef48ba95e22a940840ff6082b35f2e559d43b7a9e87b651c0a3d6ed28c2",
-  "tohum.json": "7ffb3f9a9a52460905676fcf2422e263ceb381084f25bf8c37d64ff7a3ab46a6",
-  "uyg.js": "9ddd0e0555a511334f64d57ec267734b917f2fce95bbaf559ed115aea0580afc"
+  "stil.css": "7e4b381f8939511f6714072273f44a0ed19ac387b9d53a2f5eca412717a4452b",
+  "tohum.json": "a1f63761fe4aa24aec69b49d23335a13696bdaec5f9735e6376122df62e6d7b2",
+  "uyg.js": "2bab853a50269a0bbf77468b429d8bd137b54dfca7fa6035b0eaf0bf4699fadc"
  },
  "enAzKopru": 1,
- "surum": 17,
+ "surum": 18,
  "uygulama": "radyo"
 }
