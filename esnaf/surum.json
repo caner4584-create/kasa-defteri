@@ -8,17 +8,18 @@
   }
  },
  "dosyalar": {
-  "defter.js": "47a40c3f9b50ce8fcb07e3e9947c819fe0e49ec06ad4dcdaf3cca9c8cf38d01d",
-  "ek4.js": "fb69fd29d2efd28bcc641ae5dee5f1bca34eb9b3be7a7489fc77977f610f9b38",
-  "ek5.js": "17da43ebb3b3ad9dcade70657de8d6b6a4e1f5c5312a3f32304eea3c3595dd81",
-  "hesap.js": "0c8f364b84d882bf4c9acf949d117549f997023c9b6dee0b9408dc1f0c1a5cfd",
-  "index.html": "a436abae8e99cb6f1b330261c1d9ccda5174c6dedf57e2cbe404aa03d407e5f2",
-  "stil.css": "82e149e47399c51b822ef72e717d54c7dfd6366a67e8e64baae9770eac827b4e",
+  "defter.js": "f4b1d5730527c6db8d54adb69377009f1b048b34027576182d3d4acea4d07368",
+  "ek4.js": "b7416adec9602e98fa11f7a0907f4b81274041b5c54035f862ca6a1c49c98276",
+  "ek5.js": "fce7d31dde4f752d3946ec79d9bd75ed447966445ab325c46eed4b715ce3026d",
+  "ek7.js": "c02f5e18adffbcf60622fd5fd5727785806bbe12d044210151604bc2f0c12a4d",
+  "hesap.js": "cceb5786293ba8137db0767d94dacf9f5389cc2f7be5751a4ced468151578cfa",
+  "index.html": "c328b24f6329809398487e80b2ebd3227b731e354f3d56297b5f57717df135ad",
+  "stil.css": "a572f77199af035345d2a6695f0724095d89349e18c22ffd0510d89c0ecb7c55",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "83e00ebb8afd4b3d5918b8bcc2f52a75b8e8cd7b220b48b8087c04a72a0ac9fe",
-  "uyg.js": "cfe9c0f2c2a6477bf0d9cf277a6c421951c33b1f78110bfbccb57fa56e3b3026"
+  "uyg.js": "45ef02088a7afa14fd2be807a6da5c8da53d14f0eae07dec94a6e458c3e054ed"
  },
  "enAzKopru": 1,
- "surum": 6,
+ "surum": 7,
  "uygulama": "esnaf"
 }
