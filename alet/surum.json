@@ -1,27 +1,28 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.1",
-   "dosya": "tatlialetcantasi-2.apk",
-   "kod": 2,
-   "sha256": "f68266cd919348525e8532a65a85d35a1852ce187b2a03d3af7e1656c378985a"
+   "ad": "1.2",
+   "dosya": "tatlialetcantasi-3.apk",
+   "kod": 3,
+   "sha256": "70b8c361dd4a7745b24d3d0774a7dd3fe27c30390e143c2ed6b2688026c525f0"
   }
  },
  "dosyalar": {
   "alet2.js": "1f6ea04a640b936172e21ec98014eba86595ef7ca3c7b294ecea7fe6605483f4",
-  "alet3.js": "53ce45c6339d7f3cd4b69c12283ed23fa4485d9eec0bbcfb2f378d4a8c0f052e",
-  "alet4.js": "d988b568aede3ff280b44cf8124c049ba1d8881c2ca5fec357d15251c07b7cfe",
+  "alet3.js": "94df99c12e05545516f2e05832dc5e3d92e95d69d108800f30b60cc0a112b1d5",
+  "alet4.js": "2efaacab685dc0fc61585839a76c766850d982cc2fefe5305969ed3d1175e61d",
   "alet5.js": "b976e09884163fafea247643915c897b9312a48fb74895085944c4331750a8a0",
-  "aletler.js": "fe84efafa23a0b1d250c4c53b1ecc6402dcb3d9f77c32bd1a6bd858437dae17f",
-  "index.html": "37f19c9e98c56aefd6193a71c6d389a5c6d151825066def0fc757524268fe6a0",
+  "alet6.js": "a54320b9b672d2526b6c005c20d54cddc13fe07b723ce8df4927d0c3b7a90aef",
+  "aletler.js": "3b005311565edae2825bea779e72caf86cc39a13566793f1ae387c09b1979b77",
+  "index.html": "9d253fb4fe9fe7da7695041da89155adffe1521cbf21980bd1126cb856520284",
   "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
   "qr.js": "0122458043c52c6bd6ba185e159a55debcd4d36408864e3502383439e612139b",
-  "stil.css": "ee8d66671a7be2b495834a657baa1fe44d22b1f975b8fe65bbd623423c5d8b5a",
+  "stil.css": "d1f766a54a66a99604ec92f1429e8594e21d1a8a45f0e6f81b0f2354eb57bd11",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "83e00ebb8afd4b3d5918b8bcc2f52a75b8e8cd7b220b48b8087c04a72a0ac9fe",
-  "uyg.js": "ad72cf6ef4cea4967397de1cbe5ac0541001c4d7f6147bc1b9dc78904f331e5b"
+  "uyg.js": "a8d89ebdb1e8a431e5c5d578535bbb67dc655c961b41d8b7b89df95bbcaa16aa"
  },
  "enAzKopru": 1,
- "surum": 5,
+ "surum": 6,
  "uygulama": "alet"
 }
