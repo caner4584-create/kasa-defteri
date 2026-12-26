@@ -10,12 +10,13 @@
  "dosyalar": {
   "bolum.js": "4324c61eb75f2c9b4d6891b79af598511613d3c3f21883c172bac7d0632babcd",
   "ceviri.js": "e8b0a570e56634c10cb1ac5764c230a8ee938414e3293f648393b3bc9fff6cf5",
-  "ek.js": "f3e61e5282b2d09b302ffbbb1bb84bf6382aa3e3850c57eeb2d7d15c7930d923",
-  "index.html": "d71003c2b1d495ccf0f8b8c42f043562355ee7d82abbc5bbdff39e968f0f1638",
-  "stil.css": "9c2e3fdf60d8f7e8b45a293e7ed2a81a0027e79a8596a82d1f9e0e8e45021cec",
-  "uyg.js": "8551a233621d91596aca3a7fe6bc327cbc177937c48ae1d1325c1b37ed7210e4"
+  "ek.js": "b0db3618a625b09fb972180062929a8a8b125d9e83aa3472fdfaaecceb9d6c91",
+  "ek2.js": "deca2f4647da231124223085a8b05ccbb27c59aa3fe6d28bd8a6cf1e7e9588db",
+  "index.html": "5530b86b0700e62d41ea04ccce4f198c39a577cf43a9ccad6f1cee9b14851d55",
+  "stil.css": "11b735634fb944e28d429cc88877525d2fd2f142c94655b75e00d38896e0c413",
+  "uyg.js": "d4111bba7ae0fea1ec5c06ea15cebd0785b3c591bb5f55ddc2259ec54e093003"
  },
  "enAzKopru": 1,
- "surum": 4,
+ "surum": 5,
  "uygulama": "podcast"
 }
