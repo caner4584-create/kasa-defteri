@@ -1,25 +1,26 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.2",
-   "dosya": "canlidunya-3.apk",
-   "kod": 3,
-   "sha256": "6b3689a29b9960fa622ead896dd9b5d5d62179753c2bab2ce618597582ea5260"
+   "ad": "1.3",
+   "dosya": "canlidunya-4.apk",
+   "kod": 4,
+   "sha256": "e61195611c204f54ed959cac9166fef7417444a2fe77d22edba2024d4ed8deec"
   }
  },
  "dosyalar": {
-  "ek.js": "3b39de712e5fa8539b09f0e492c107659f5df88063a91d4cee411a5e2a22a7ed",
+  "ek.js": "544eb020229d690798c65bf4fb589003d492e8e363fadf2460977ff2195cca15",
   "gok.js": "e784a2c248580ddb92a1547babda8cb855585475c272bb12474c21646eca7e6f",
   "gokyuzu.js": "029ef26931602b92beb15df7cc139d7c9b2a383a334201699a1e1068c1355f95",
   "harita.json": "70b2cf591b010cb175402efcb6cb392e53e028f5f0f4f7ffe17666bffe1775e1",
-  "index.html": "8a5d1140369920c17402c861ede5ec418fe16f0c08554945706716ffa56c1d0e",
-  "kure.js": "d04a9eea8a5c8892b5ee7617acfde0526a1f8c06a8f91d97434721c7696a68bd",
-  "stil.css": "b73521903adf3c9a44962b205c616583ec4345f3b6de7cb8de1c43f2525a7621",
+  "index.html": "65edc574666b15ea65b617eab4d111de620c9f575ce3f658f8b411f599e465f8",
+  "kure.js": "93457edf4b6c98cb11926e950712097d163eea2d080ae9672a7b6db34105689b",
+  "stil.css": "673eeaeb8f712f54b727ab10a483f0711c23b58097e5d6a63db5985821a9e70e",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "83e00ebb8afd4b3d5918b8bcc2f52a75b8e8cd7b220b48b8087c04a72a0ac9fe",
-  "uyg.js": "f0534c48bde88f2851381b4d59654c547ded290aecedb960d896f192ca718331"
+  "uyg.js": "77e57b28a33c0fb01e252d6486d58648d3b6c4e358ffd44b70c0e3cb9037afe1",
+  "yeni.js": "c6e9560017bd79a386df635d3a964695199c5906f581a072ce22c29cf88d68bf"
  },
  "enAzKopru": 2,
- "surum": 5,
+ "surum": 6,
  "uygulama": "dunya"
 }
