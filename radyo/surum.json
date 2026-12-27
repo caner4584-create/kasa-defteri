@@ -8,16 +8,16 @@
   }
  },
  "dosyalar": {
-  "ek.js": "716cce97146e81954bfd476922cbdd47968223e2945253a9777b614b8510b85e",
+  "ek.js": "9c9d0816e0f834be5f66db01bc13952d12933468434fc07c4a2e30fba1daa510",
   "harita.js": "788e750d050ce04859c15bb7790bc5cf28f4edff2cb3cf2bc56723c43376bd9f",
   "harita.json": "0b3a26b7c94aba0eba26a6cd39c3a64e8f22c22838f9fe7821a4db4b1240912e",
   "index.html": "4086add1f14e81d7d4ac9906f385deb335ed2a58eeb692fc51bd3698136a5895",
   "rehber.js": "6df5466cc2be35629a291b0fbe5b67c2eb812bd2417be22fe27501a9ff0911af",
   "stil.css": "7e4b381f8939511f6714072273f44a0ed19ac387b9d53a2f5eca412717a4452b",
   "tohum.json": "a1f63761fe4aa24aec69b49d23335a13696bdaec5f9735e6376122df62e6d7b2",
-  "uyg.js": "3986f7bca0def5f97d53931a0f4db04fac5124ecf765c687525b60c70d9ab343"
+  "uyg.js": "e8826615928a35730729275dd1641abe34482326a1739841d1a487adda6e1862"
  },
  "enAzKopru": 1,
- "surum": 19,
+ "surum": 20,
  "uygulama": "radyo"
 }
