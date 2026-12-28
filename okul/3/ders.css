@@ -1,0 +1,25 @@
+/* Derslerim, Günün Görevi, Okuma Köşesi. Açık zeminli yerlerin yazı rengi sabittir: koyu temada da okunur. */
+.gorevn{display:flex}.gorevn i{width:11px;height:11px;border-radius:50%;border:2px solid var(--murek);margin-left:3px;background:var(--kart)}.gorevn .var{background:var(--vur)}
+.gorevk .sira{margin-top:8px}.gorevk .sira .iki{padding:8px 6px;font-size:1rem}
+.dremo{flex:none!important;font-size:1.6rem;width:2.1rem;margin-right:8px;text-align:center}
+.drd button{display:flex;align-items:center;width:100%;min-height:78px;margin:10px 0;padding:10px 14px;background:var(--kart);border:2px solid var(--murek);border-left-width:12px;border-radius:18px;text-align:left}.drd i{font-style:normal;font-size:2rem;margin-right:14px}.drd b{display:block;font-size:1.25rem;font-weight:800}.drd small{color:var(--soluk)}
+.dciz{background:#fff;color:#1D2540;border:2px solid var(--iz);border-radius:14px;padding:10px;margin:10px 0;text-align:center;overflow:hidden}.dciz svg{display:block;width:100%;height:auto;margin:0 auto;fill:none}.dciz .tablo,.dciz td,.dciz th{background:#fff;border-color:#1D2540;color:#1D2540}
+.dciz.yazi{font-size:2.3rem;font-weight:800;line-height:1.3;overflow-wrap:break-word}.dciz.yazi.uz{font-size:1.45rem}
+.drkart h2{font-size:1.4rem;font-weight:800}.drkart p{font-size:1.15rem;line-height:1.6;margin:10px 0 4px}
+.drs{font-size:1.35rem;font-weight:700;line-height:1.4;margin:10px 0;overflow-wrap:break-word}.drs.kisa{font-size:2rem;text-align:center;font-weight:800}.drs.uz{font-size:1.18rem}
+.drbos{display:inline-block;min-width:3em;text-align:center;text-decoration:none;border-bottom:3px solid var(--ana);padding:0 4px}
+.drsec button{overflow-wrap:break-word;line-height:1.25}.drsec.uzunl button{width:calc(100% - 10px);min-height:56px;font-size:1.12rem;font-weight:700}.drsec svg{display:block;width:90%;height:auto;max-height:110px;margin:4px auto;fill:none}
+.drsec .dog,.drsira .dog,.dryaz.dog{background:#B8EBC4;color:#1D2540}.drsec .yan,.dryaz.yan{background:#FFC9C2;color:#1D2540}.drsec button:disabled{opacity:1}
+.dryaz{font-size:2.2rem;font-weight:800;text-align:center;border:2px solid var(--murek);border-radius:16px;background:var(--kart);max-width:300px;margin:8px auto;padding:6px;min-height:60px}.dryaz small{font-size:1.1rem;color:inherit}
+.tuslar .drtam{background:var(--ana);color:var(--anay);border-color:var(--murek)}
+.dres{display:flex;margin:8px -4px}.dres>div{flex:1 1 0;min-width:0;margin:0 4px;display:flex;flex-direction:column}.dres button{flex:1;width:100%;min-height:58px;margin:4px 0;padding:6px;background:var(--kart);border:2px solid var(--murek);border-radius:14px;font-weight:700;font-size:1.05rem;line-height:1.2;overflow-wrap:break-word;text-align:center}.dres button:disabled{opacity:1}
+.dres .sc{background:var(--vur);color:#1D2540}.dres .es0{background:#BFD9FF}.dres .es1{background:#FFE9A8}.dres .es2{background:#B8EBC4}.dres .es3{background:#F3C9F0}.dres [class^=es]{color:#1D2540}
+.drsira{list-style:none;margin:8px 0;padding:0}.drsira button,.drhavuz button{display:flex;align-items:center;width:100%;min-height:52px;margin:6px 0;padding:8px 12px;border:2px solid var(--murek);border-radius:14px;background:var(--kart);font-weight:700;font-size:1.08rem;text-align:left;line-height:1.25}.drsira i{font-style:normal;flex:none;width:1.8em;font-weight:800}.drsira button:disabled{opacity:1}
+.drhavuz{border-top:2px dashed var(--iz);padding-top:4px}.drhavuz:empty{display:none}.drhavuz button{background:var(--zemin)}
+.drneden h2{font-size:1.2rem}.drneden p{line-height:1.5;margin:4px 0}.drneden.d{border-left:10px solid var(--yesil)}.drneden.y{border-left:10px solid var(--vur)}
+.drmetin p{font-size:1.24rem;line-height:1.75;margin:0 0 14px}.drmetin span{cursor:pointer;border-radius:6px}.drmetin .sc{background:#FFE9A8;color:#1D2540}
+.dpara{display:flex;flex-wrap:wrap;justify-content:center}.dpara i{font-style:normal;font-weight:800;margin:4px;color:#1D2540;border:2px solid #1D2540;border-radius:6px;min-width:76px;padding:9px 6px;background:#E9ECEF}.dpara .m{border-radius:50%;min-width:0;width:58px;height:58px;padding:0;display:flex;align-items:center;justify-content:center;font-size:.86rem;background:#FFE08A}
+.dpara .p5{background:#E3CDB4}.dpara .p10{background:#F7C1BB}.dpara .p20{background:#C2E8C4}.dpara .p50{background:#FFD2A1}.dpara .p100{background:#BBD5FA}.dpara .p200{background:#EBC4E6}
+.dgrup{display:flex;flex-wrap:wrap;justify-content:center}.dgrup span{border:2px solid #1D2540;border-radius:14px;margin:4px;padding:6px 8px;font-size:1.3rem;letter-spacing:1px;max-width:92px;line-height:1.3}
+.drozet summary{min-height:44px;padding:10px 0;cursor:pointer}.drozet p{overflow-wrap:break-word}.drozet ul{margin:4px 0;padding-left:20px}
+@media (orientation:landscape) and (min-width:560px){.drtusl{max-width:620px}.drtusl button{width:calc(16.666% - 8px);margin:4px;min-height:48px}.dryaz{margin:4px auto;min-height:48px;padding:2px;font-size:1.8rem}.dciz svg{max-height:190px}.dres,.drsec,.drsira,.drhavuz{max-width:680px;margin-left:auto;margin-right:auto}}
