@@ -1,0 +1,23 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "nereyegideyim-1.apk",
+   "kod": 1,
+   "sha256": "d4685d0881e55b3e002e6d750c39f7f6d2e1a68a11e751bac0eed30927b260a0"
+  }
+ },
+ "dosyalar": {
+  "dunya.json": "0008c2131be649e3c368b26eb962250d0686ee60db4ecd6a0b8a17fc027a4e72",
+  "hesap.js": "284607ffc8a4ed069397c9c562634d2be09d5502a162586a4083d3fa44801953",
+  "index.html": "a2054a2e43838250725b4519f58ea5514bfc25e352930a79e20e6d4552205fd8",
+  "stil.css": "38d1a8b5cb466012223278994f37a3b3a1359b8f8add24f943c74e6d2e13757d",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
+  "uyg.js": "536ade6be3db4f20b478aa3ab3082c6ec97a31e4bedd8c792455e2167ed5d08b",
+  "veri.js": "0ec0f213651ee246b6a99aed4eecb67f1368a140cae89bc8bce1b2a9a879951b"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "gezi"
+}
