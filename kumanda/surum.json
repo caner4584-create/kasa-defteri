@@ -1,22 +1,23 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.1",
-   "dosya": "bluetoothkumanda-2.apk",
-   "kod": 2,
-   "sha256": "ec29be909a491cbeea5ae97e40b30fcb182c986aa714550c2c84b4d842627984"
+   "ad": "1.2",
+   "dosya": "bluetoothkumanda-3.apk",
+   "kod": 3,
+   "sha256": "b3b0bd167366cc54db367966d0043a46b28966d86fdae17952e3673a6e97c0f3"
   }
  },
  "dosyalar": {
   "barkod.js": "d56e9142a1b223e476fd3cc9e26c964d878bac08803c84ca84cbb8c6d08b617f",
-  "index.html": "f728cdb33213cbc2ace77d11b585f4b831c265d15d2468f3b5b794754a1a5f20",
+  "ekler.js": "fa3ac9246bb30d9a38fbeeae32b9c1782278e2b09413c6ce0f09f1711ba1a65c",
+  "index.html": "65ed508f960fd8e357af7f30d31982cd82f6ceeae2c3423e010da1002030bc20",
   "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
-  "stil.css": "f358a622d279bb54aa4d6eb6912ac209cb8fbadbc336c4606ecc031da8ba1fbe",
+  "stil.css": "e99283af9a0d0c2269c995df7f2bbef88ed0da09ba9e81d0241615a3fefbe266",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
-  "uyg.js": "e6eb92b6924ff19b611da3e68f423841c5468d4c82270b35092e16f9c1d88e82"
+  "uyg.js": "0787cfff04df9b7261ad1babc77daf6f44087569970e59a70b12fa509caf8032"
  },
- "enAzKopru": 1,
- "surum": 1,
+ "enAzKopru": 2,
+ "surum": 2,
  "uygulama": "kumanda"
 }
