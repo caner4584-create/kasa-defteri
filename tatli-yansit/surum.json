@@ -1,7 +1,7 @@
 {
- "kod": 1100,
- "ad": "1.10.0",
+ "kod": 1110,
+ "ad": "1.11.0",
  "apk": "TatliYansit.apk",
- "sha256": "79e55dbe5eea94458c4263d78d22f2586d54c41e539fb70281e9543857da1cd4",
- "not": "Sıraya ekle, tekrar, uyku zamanlayıcısı, slayt süresi ve son gönderilenler."
+ "sha256": "1473cbabee8df1123293b00de4ddeb59ab3918778d38062a07f70cac40b3adc5",
+ "not": "Gönderilen videonun sesini telefondan / Bluetooth'tan çalma."
 }
