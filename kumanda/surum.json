@@ -1,0 +1,22 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "bluetoothkumanda-1.apk",
+   "kod": 1,
+   "sha256": "b40d2ae5a9fd2d6e98b1bade62e5cf27e4e5a7d9a33e72307479ca66111ee182"
+  }
+ },
+ "dosyalar": {
+  "barkod.js": "d56e9142a1b223e476fd3cc9e26c964d878bac08803c84ca84cbb8c6d08b617f",
+  "index.html": "f728cdb33213cbc2ace77d11b585f4b831c265d15d2468f3b5b794754a1a5f20",
+  "jsqr.js": "31b91db87967ee1b35478c717e11ed1de04e6263c3b3bb4cba6309e6a40d76a6",
+  "stil.css": "f358a622d279bb54aa4d6eb6912ac209cb8fbadbc336c4606ecc031da8ba1fbe",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
+  "uyg.js": "e6eb92b6924ff19b611da3e68f423841c5468d4c82270b35092e16f9c1d88e82"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "kumanda"
+}
