@@ -1,0 +1,22 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "tuzakavcisi-1.apk",
+   "kod": 1,
+   "sha256": "008954268f694820b526796aa2e4fb5a7fdbbf376e1919316ebfd762b7e426c5"
+  }
+ },
+ "dosyalar": {
+  "bilgi.js": "07784781c246404b36161f353a8cd4d3ca6435fa22a7a3b51508801f925d3feb",
+  "denetle.js": "dc0bbb74a51a488f96c0b0c982174f601d79a890e302867a831f6309a50d1c71",
+  "index.html": "434be3b5ca726ae4b56d4901df3cd4efd7d41423d4da35feec6d9e6372182b6a",
+  "stil.css": "da703fa4d7b450e201e97acac9f0ad87764c3c7098d817d3ac1e1aa0caffaf7f",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
+  "uyg.js": "a71fc2bbfa20ed6f5b217e694f010dfb4c44b678d7528e403f11b1d078c8efce"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "tuzak"
+}
