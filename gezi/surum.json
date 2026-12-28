@@ -1,23 +1,25 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "nereyegideyim-1.apk",
-   "kod": 1,
-   "sha256": "d4685d0881e55b3e002e6d750c39f7f6d2e1a68a11e751bac0eed30927b260a0"
+   "ad": "1.1",
+   "dosya": "nereyegideyim-2.apk",
+   "kod": 2,
+   "sha256": "07954c66c209df4e2886570d387d8073c96c44ae51a1359952ad8502f34eba93"
   }
  },
  "dosyalar": {
   "dunya.json": "0008c2131be649e3c368b26eb962250d0686ee60db4ecd6a0b8a17fc027a4e72",
-  "hesap.js": "284607ffc8a4ed069397c9c562634d2be09d5502a162586a4083d3fa44801953",
-  "index.html": "a2054a2e43838250725b4519f58ea5514bfc25e352930a79e20e6d4552205fd8",
-  "stil.css": "38d1a8b5cb466012223278994f37a3b3a1359b8f8add24f943c74e6d2e13757d",
+  "hesap.js": "4bf23226d5f2f8d4579855a53b3ac2f37ff4cb1a62cb66ea1980e60b1171f4d4",
+  "index.html": "4a9cab7799c64bc8141431556c57904ec42b9ae1c5a10c8913f84d920dff0aa1",
+  "stil.css": "97c1b83f75b9b6bd75c4e527ea5f510c7f24abc28a7e4fc61ccb11f08c6ac2d0",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
-  "uyg.js": "536ade6be3db4f20b478aa3ab3082c6ec97a31e4bedd8c792455e2167ed5d08b",
-  "veri.js": "0ec0f213651ee246b6a99aed4eecb67f1368a140cae89bc8bce1b2a9a879951b"
+  "ulke.js": "a9a91c0d43277cbec2a88bf914cf1cc05f3b8206abaed0a1fe8fd6ce77bb637d",
+  "uyg.js": "78b4bd1be9277fdb54a016683bf36dc2c872622b382373dbf77af9ccb37506b2",
+  "veri.js": "8ab54779e5df5838bd12f12e97678cb5ab80fcaedc564bca4c2c19fe0e4791b4",
+  "yurt.js": "bb25b0807f1e54c997ca8a42f5b873771dfd833683074dd0945669096f092366"
  },
- "enAzKopru": 1,
- "surum": 1,
+ "enAzKopru": 2,
+ "surum": 2,
  "uygulama": "gezi"
 }
