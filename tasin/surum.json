@@ -1,10 +1,10 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.1",
-   "dosya": "tasinandukkan-2.apk",
-   "kod": 2,
-   "sha256": "a53a8be58de58a7b5164eccaaabd1386c2d265933493d284cea304f3defbd2e9"
+   "ad": "1.2",
+   "dosya": "tasinandukkan-3.apk",
+   "kod": 3,
+   "sha256": "ff87bbe8f7a019b6a892e4cd161daf6ba6e06c3a60349d4de695f4f8708a5fa5"
   }
  },
  "dosyalar": {
@@ -33,9 +33,9 @@
   "tasinrenk.js": "680c242c8472406d9b8720e148bff9ad6f05c037669f2b383c3099b32e995a8e",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
-  "uyg.js": "45e7d1c6d8268fefd0aa102ee16158353b2235fefa720633ef0e69733d8eb286"
+  "uyg.js": "feefaf5f40c7517531e11d624c0dfc68883e6aa3c8cf9b976e8767c44538484f"
  },
  "enAzKopru": 2,
- "surum": 2,
+ "surum": 3,
  "uygulama": "tasin"
 }

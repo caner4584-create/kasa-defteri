@@ -1,0 +1,13 @@
+[
+ {"u":"oracle","p":"com.tatlicilar.oracle","ad":"Oracle","ne":"Maç analizi ve kuponlar","tur":"oracle","taban":"https://100.76.31.38:8000/"},
+ {"u":"yansit","p":"com.tatlicilar.yansit","ad":"Tatlı Yansıt","ne":"Telefonu ve videoyu televizyona gönderme","tur":"yansit","taban":"https://raw.githubusercontent.com/caner4584-create/kasa-defteri/main/tatli-yansit/","imza":"33b20aaf523ec19d9e6eeacfb9902bb301f33970aa13a3a666463383f89ec6e5"},
+ {"u":"sinema","p":"com.tatlicilar.tatlisinema","ad":"TatlıSinema","ne":"Film ve dizi","tur":"sinema","taban":"http://100.76.31.38:8090/sinema/"},
+ {"u":"market","p":"com.tatlicilar.tatliaios","ad":"Tatlı AI OS","ne":"Market uygulaması","tur":"market","taban":"http://100.107.239.52:8100/"},
+ {"u":"tatliofis","p":"com.tatlicilar.tatliofis","ad":"Tatlı Ofis","ne":"Word, Excel ve PDF düzenleme","tur":"kopru","taban":"http://100.76.31.38:8110/"},
+ {"u":"tatliolcum","p":"com.tatlicilar.tatliolcum","ad":"Tatlı Ölçüm","ne":"Kamerayla uzunluk, alan ve hacim ölçme","tur":"kopru","taban":"http://100.76.31.38:8110/"},
+ {"u":"aura","p":"com.caner.aura","ad":"Aura","ne":"Odak sesleri ve zihin oyunları","tur":"kopru","taban":"http://100.76.31.38:8110/"},
+ {"u":"tatliag","p":"com.tatlicilar.tatliag","ad":"Tatlı Ağ","ne":"Evdeki ağa bağlı cihazları bulma","tur":"kopru","taban":"http://100.76.31.38:8110/"},
+ {"u":"tatliyol","p":"com.tatlicilar.tatliyol","ad":"Tatlı Yol","ne":"Rota, hız sınırı ve radar uyarısı","tur":"kopru","taban":"http://100.76.31.38:8110/"},
+ {"u":"tatliev","p":"com.tatlicilar.tatliev","ad":"Tatlı Ev","ne":"Elektrik, su ve gaz sayacı takibi","tur":"kopru","taban":"http://100.76.31.38:8110/"},
+ {"u":"tatlicut","p":"com.tatlicilar.tatlicut","ad":"TatliCut","ne":"Video düzenleme","tur":"kopru","taban":"http://100.76.31.38:8110/"}
+]
