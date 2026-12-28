@@ -1,7 +1,7 @@
 {
- "kod": 1110,
- "ad": "1.11.0",
+ "kod": 1120,
+ "ad": "1.12.0",
  "apk": "TatliYansit.apk",
- "sha256": "1473cbabee8df1123293b00de4ddeb59ab3918778d38062a07f70cac40b3adc5",
- "not": "Gönderilen videonun sesini telefondan / Bluetooth'tan çalma."
+ "sha256": "88e00156ef7df5c1dab897fc9cb94862d4f4a990f1512cc7337fe33ff26f1f01",
+ "not": "Sıra listesi: sıradaki videoları gör, dokunarak geç, basılı tutarak çıkar."
 }
