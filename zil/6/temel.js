@@ -19,15 +19,17 @@ const ik = ad => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IK[ad] 
 const kucuk = s => String(s || "").toLocaleLowerCase("tr");
 const TRH = { ı: "i", ğ: "g", ü: "u", ş: "s", ö: "o", ç: "c", â: "a", î: "i", û: "u" };
 const sade = s => kucuk(s).replace(/[ığüşöçâîû]/g, c => TRH[c]).replace(/i̇/g, "i").trim();
-/** "1.250,50" · "1250.5" · "12,5" → sayı; okunmuyorsa null. */
+/** "1.250,50" · "1250.5" · "12,5" · "1,250.50" → sayı; okunmuyorsa ya da ayraçlar karışıksa null (yanlış tutar okumaktansa). */
 function sayiOku(s) {
   s = String(s == null ? "" : s).replace(/[\s₺%]/g, ""); if (!s) return null;
-  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  if (/^-?\d{1,3}(,\d{3})+\.\d*$/.test(s)) s = s.replace(/,/g, "");
+  else if (s.includes(",")) { if (s.includes(".") && !/^-?\d{1,3}(\.\d{3})+,\d*$/.test(s)) return null; s = s.replace(/\./g, "").replace(",", "."); }
+  else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : null;
 }
 const sayi = (n, k) => { const e = k == null ? 2 : k; return Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: e }); };
 /** Kuruşa yuvarlar; 5,025 gibi tam yarım kuruşlar kayan nokta yüzünden aşağı düşmesin. */
-const kurus = n => Math.sign(n) * Math.round(Math.abs(n) * 100 + 1e-6);
+const kurus = n => Math.sign(n) * Math.round(Math.abs(n) * 100 + 1e-6) || 0;
 const para = n => (kurus(n) / 100).toLocaleString("tr-TR", { minimumFractionDigits: Math.abs(kurus(n)) % 100 ? 2 : 0, maximumFractionDigits: 2 }) + " ₺";
 const tarihYaz = (z, uzun) => new Date(z).toLocaleDateString("tr-TR", uzun ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "short" });
 const saatYaz = z => new Date(z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
