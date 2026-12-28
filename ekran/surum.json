@@ -1,0 +1,21 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "tatliekran-1.apk",
+   "kod": 1,
+   "sha256": "24ed5dfa052d1c99df93ac41579ed51a0e76801ac418ae30b1a6bd58deb5b474"
+  }
+ },
+ "dosyalar": {
+  "iller.js": "877a5a82cfdad1ccca3719dd1b3dd7e432d92090a520b67b1ba98e39e9d49736",
+  "index.html": "5a2e6c2154df28fc5c4ca9c4dd6cb7893b7e6f44d6cac6f924ed207055808a3f",
+  "stil.css": "daeaffb3daa6dfac7c0f471e8c5c0c628e8467bcbe6748387a6d81704d87e032",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
+  "uyg.js": "3b30ef61e7b2400a49bd0f66b9dc8cb78797bd0331393b1137e2b1d425577207"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "ekran"
+}
