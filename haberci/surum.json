@@ -1,0 +1,20 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "habernobetcisi-1.apk",
+   "kod": 1,
+   "sha256": "0ec5435e09ef82e79917405a35f6ecae6f3bf1c516ca2d399286dd17d96d8551"
+  }
+ },
+ "dosyalar": {
+  "index.html": "dfec412aa4cb76d62ff8ce5a0d03f390f0038f09a50ee5025e23b370a233a6a4",
+  "stil.css": "1b27f4738f2ecf53d0d22d27112fe18a25ab4b924aa2204ae80a981e72101fce",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
+  "uyg.js": "13d70dc77c1d1f1f258991d6c3087007c5173ccc9be32f9534577072d25b7137"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "haberci"
+}
