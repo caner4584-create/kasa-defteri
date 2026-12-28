@@ -1,0 +1,40 @@
+{
+ "apk": {
+  "tek": {
+   "ad": "1.0",
+   "dosya": "tasinandukkan-1.apk",
+   "kod": 1,
+   "sha256": "34fb84fa9a896654239906a95bf498cd167716178ce4cadb059a67f3be6eace5"
+  }
+ },
+ "dosyalar": {
+  "i-alet.png": "4b7c5d2debb1416324f0ca10c838b762982a3736f63196d9dbf759f0c07857fa",
+  "i-arac.png": "3cd6e109542de060746c44dc7508e87b4eb440b971dbfdb97f44b3b871eb92f2",
+  "i-asistan.png": "a972a785b582f87e015ced2ed383a0b6d01bded7f13641fe9fdc31d92337a292",
+  "i-cuzdan.png": "a75df34b2f0922304f77da9bc599666535c112649cdc81c2a7083cd0a5e436af",
+  "i-dunya.png": "75558381c44258eeb271bf10bbc93c8df48bb8046e12b9d1657ce6ff177ec5cb",
+  "i-ekran.png": "f43ebb419232b9643040c0a119d94203133172e2207e904cca85424380fce0ac",
+  "i-esnaf.png": "fa9e21de90d2b3991a89342005ae73a45f3f3c05ddbf72f01ad561e8ea2d10c0",
+  "i-gezi.png": "3876ea09f256587473247a505bf6efe038898a3a6c56f5f829a5af2163f39a23",
+  "i-haberci.png": "6ad6bbd04dd907218827b590c496227cb9f4b62bf6e2ad89ab6554123b6fd70d",
+  "i-hoparlor.png": "f6ce183fd67fd3ec4b2c3f64a2a24ccfa07f77131149551e4f4953e47a9c77d2",
+  "i-kalkan.png": "efb910c0fee44e38e100471957fd9b1e7810b15491098c4f77c0db76f648f272",
+  "i-kumanda.png": "b8eea63b01b9075ecb9740cddfecbb8f8213320d8e3bd78b70c10b571f67e710",
+  "i-okul.png": "7387f154e9bbf9296d391d9d5c139f4674d2b9e6abdbabd1fcd9b21c519ed067",
+  "i-pano.png": "3b31c95b9230bc69af62e983a2a32b3df9049e65faf7dbecb7735c347956f10b",
+  "i-podcast.png": "2c7da1fb1a231c32994140360f34406131485140c0f0f77bb7cfcccc79fa239e",
+  "i-radyo.png": "cbe4d389004fe3b67ec7bc230f6e6504fab995667f6fe46a771fbda81de26c7a",
+  "i-tarayici.png": "88c628bbac80fb1e4009c04feafadbca900162cf9317fa28d93568554f8df1e5",
+  "i-tuzak.png": "caffa2546949a512b882434da4e95c2ade4c4bf93f5ea7d276e83c63ab414f4a",
+  "i-zil.png": "1838771c4113596db02eddc74c49da25ecbfdc904da0f1cb98ff1c6e4460ffaa",
+  "index.html": "e6ed89fc220def645fcd041a28f113abaa06dff3962ca144b0009e5e28cf5058",
+  "stil.css": "f06fa557e538eee788b563f76c275530f15b8b831e0bddeae0e6abf1bd806017",
+  "tasinrenk.js": "680c242c8472406d9b8720e148bff9ad6f05c037669f2b383c3099b32e995a8e",
+  "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
+  "uyg.js": "e8cb08118126afa3db1fb9a4d19ad1ceacd528fb23636c058901de78a6684688"
+ },
+ "enAzKopru": 1,
+ "surum": 1,
+ "uygulama": "tasin"
+}
