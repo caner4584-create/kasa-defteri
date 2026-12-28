@@ -1,28 +1,32 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.7",
-   "dosya": "tatliarac-8.apk",
-   "kod": 8,
-   "sha256": "a90dc6694825982902e4540a54ce66013b015ddb7e316df919305d35c5bcc4a9"
+   "ad": "2.0",
+   "dosya": "tatliarac-9.apk",
+   "kod": 9,
+   "sha256": "29d5ed81f7f795eea4ff1d2559fb3f1275b8f33b60897a6239ed346725159857"
   }
  },
  "dosyalar": {
   "bakim.js": "d5e5d9e7cf05caabfd003eafa09b3ee29503b7d9f247fec993cb69873e0f369d",
-  "ek.js": "769aeefd535ea100febe92103b97cd0dca2fec262020acb96e3083e17613ef2f",
-  "harita.js": "937c313b165b1e5ba61a9ee2cf822ed299f7c6a23a6157d50d9f016eda1c4a5e",
-  "index.html": "6e05352a2a4abb8afb7ecee17fac62c0839bab90e94f14368e4201f79e1aa8b7",
+  "ek.js": "df81a2059d62796fc4332359601e114a47bb3ff3857d545389bef6dfc0366314",
+  "harita.js": "3dcda3a2ca1ec8e243daa7d2dcda3c6be1cff26af246cb90f9d9c471632e7cb1",
+  "index.html": "f5fdb49a5a116d2b0daae6125cb7055e78d6b84e4220af42c078714bcf70686f",
   "masraf.js": "a7cae94d484a88ff7be52c541731856663efc321758ffe8191bebb1626ec9964",
+  "radar.js": "3b97188b61756f09afcc845c85b910f5e6ffcbc03aac42447b05b25735a7df71",
   "rota.js": "917527c8dc7d6b26e42f5c3f595624e3ae3b06fee71b87ffa93edf63834c36f9",
   "soz.js": "019d693fd2a1d22236b448e824711d8908cd6f4459dfd28d3db22fc56206e5ff",
-  "stil.css": "3ac71be5256c1bea6432fc210bf68b80e8d50aa527c85c772442229278e290e7",
+  "stil.css": "63c111be4bd89e3115f0077283340d82ee0061dc57fec50d45e14e315bd5fc01",
+  "tablet.css": "d1a273ab6636c1686863214c66d36acb65a967a02181ab68a56d5d5507c4865d",
+  "tablet.js": "ed49fa4370df44cbb289794c7d59f5c13f00eb87cb87febc52e390e6a045a7b3",
+  "telkonum.js": "e333d2f4ca7abfa55e234bb70a3e2682e652f15b3aabe949b950c25c80845cbe",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
-  "uyg.js": "91889a66c02311b67db500b44016dd2a96009b3db6cd7e1d37cdd4ec0cfe162f",
-  "yol.js": "3a81d6e1852b2869d93272e93ed9ccce3b6f1c7199000ae065e1da2670047057",
-  "yol2.js": "c87d2ed5797d6e4d69e26c49e348c46db7f7f4fdf88bad9bcf60a0771896c447"
+  "uyg.js": "96f8f32c7069bc88e5150fd19e90ee46f69e6e3323065fc8fc8f59e9a77fa181",
+  "yol.js": "2d0e4e5077daef12eb5b812563d5b8f367a96d3965de2cd8a704922db0b0f6ac",
+  "yol2.js": "ecdfd44104448b3ab31fe25f64a9a80fdabda8fbc5d19bc619b0ac1c2190462e"
  },
  "enAzKopru": 2,
- "surum": 19,
+ "surum": 20,
  "uygulama": "arac"
 }
