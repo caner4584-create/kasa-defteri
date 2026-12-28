@@ -1,10 +1,10 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "tatlihoparlor-1.apk",
-   "kod": 1,
-   "sha256": "c69fd6e2624a3abff464af6ac211d2f1a23f702e9465bea89697673a0cb060c2"
+   "ad": "1.1",
+   "dosya": "tatlihoparlor-2.apk",
+   "kod": 2,
+   "sha256": "5702c57778d54466e9a51ada25cc814077bf0ba083d576eb144a55a46f0fe5df"
   }
  },
  "dosyalar": {
@@ -12,9 +12,9 @@
   "stil.css": "2bd03e16b404d043d0bdc595f5e848a7540076bff211e9bd6017ffb9f94d3652",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
-  "uyg.js": "c79a255680896808d7529d3a48c58b5b730dc05346d4215bcaf49fdea9c8177f"
+  "uyg.js": "fc7efcf2841a29693321014b6994fa5d317b7825e4d5a4c657dc6ed5745537fe"
  },
  "enAzKopru": 1,
- "surum": 1,
+ "surum": 2,
  "uygulama": "hoparlor"
 }
