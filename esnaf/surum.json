@@ -1,10 +1,10 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.0",
-   "dosya": "esnafhesapmakinesi-1.apk",
-   "kod": 1,
-   "sha256": "868136943f5b3cd3745a99694ef1d33ba5f2a325f73c995c36b53300f0c80f6c"
+   "ad": "1.1",
+   "dosya": "esnafhesapmakinesi-2.apk",
+   "kod": 2,
+   "sha256": "4096c6b7b1b953e3cf733cbd5094590bd8d0603fa68c47eb15174ccf8f6caa94"
   }
  },
  "dosyalar": {
@@ -16,7 +16,7 @@
   "index.html": "c328b24f6329809398487e80b2ebd3227b731e354f3d56297b5f57717df135ad",
   "stil.css": "a572f77199af035345d2a6695f0724095d89349e18c22ffd0510d89c0ecb7c55",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
-  "temel.js": "83e00ebb8afd4b3d5918b8bcc2f52a75b8e8cd7b220b48b8087c04a72a0ac9fe",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
   "uyg.js": "45ef02088a7afa14fd2be807a6da5c8da53d14f0eae07dec94a6e458c3e054ed"
  },
  "enAzKopru": 1,
