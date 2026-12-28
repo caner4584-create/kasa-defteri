@@ -1,10 +1,10 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.3",
-   "dosya": "canlidunya-4.apk",
-   "kod": 4,
-   "sha256": "e61195611c204f54ed959cac9166fef7417444a2fe77d22edba2024d4ed8deec"
+   "ad": "1.4",
+   "dosya": "canlidunya-5.apk",
+   "kod": 5,
+   "sha256": "a5166aa40b086d543ac61c1bbd372176c583b5e20a7d5be8b379505cc85e13c2"
   }
  },
  "dosyalar": {
@@ -16,7 +16,7 @@
   "kure.js": "93457edf4b6c98cb11926e950712097d163eea2d080ae9672a7b6db34105689b",
   "stil.css": "673eeaeb8f712f54b727ab10a483f0711c23b58097e5d6a63db5985821a9e70e",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
-  "temel.js": "83e00ebb8afd4b3d5918b8bcc2f52a75b8e8cd7b220b48b8087c04a72a0ac9fe",
+  "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
   "uyg.js": "77e57b28a33c0fb01e252d6486d58648d3b6c4e358ffd44b70c0e3cb9037afe1",
   "yeni.js": "c6e9560017bd79a386df635d3a964695199c5906f581a072ce22c29cf88d68bf"
  },
