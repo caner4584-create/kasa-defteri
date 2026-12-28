@@ -1,20 +1,21 @@
 {
  "apk": {
   "tek": {
-   "ad": "1.1",
-   "dosya": "habernobetcisi-2.apk",
-   "kod": 2,
-   "sha256": "5f2baca201164f6fcbf36fb2b51bb1a6d244313e9cc3b158eaeced231630f28e"
+   "ad": "1.2",
+   "dosya": "habernobetcisi-3.apk",
+   "kod": 3,
+   "sha256": "994ed3be3497b38092e97e60be979e1eafb255e7d366e073207432ad0d053f71"
   }
  },
  "dosyalar": {
-  "index.html": "dfec412aa4cb76d62ff8ce5a0d03f390f0038f09a50ee5025e23b370a233a6a4",
-  "stil.css": "1b27f4738f2ecf53d0d22d27112fe18a25ab4b924aa2204ae80a981e72101fce",
+  "ek.js": "9135eae6c9f2f23f65ae9debf6f7323f8a7700b5e636df22844f05949b3bc386",
+  "index.html": "a3c9cbc0d2ab2521e356086ab26e7afe45b5216e3b0d456141bf1e6babce870d",
+  "stil.css": "39ab5284467d9172303e22271139efd2d65e91396b1f3f8f7a62d152618d49b3",
   "temel.css": "1c633ecc36234b43bef292a3b1245e07249f17f49a10c93e21513205c4c3c491",
   "temel.js": "956682859cd34e64b228e347017252e5125d6196c730401ed916445dd0b217cd",
-  "uyg.js": "13d70dc77c1d1f1f258991d6c3087007c5173ccc9be32f9534577072d25b7137"
+  "uyg.js": "0b35b6f1d500789ed2ce1dfc43807a4ff5eb976ab53e79ae0eaf712bc1c0cb1e"
  },
- "enAzKopru": 1,
- "surum": 1,
+ "enAzKopru": 2,
+ "surum": 2,
  "uygulama": "haberci"
 }
