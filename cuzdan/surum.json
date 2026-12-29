@@ -16,15 +16,16 @@
  "dosyalar": {
   "eski.css": "9dcc490da1d32601b53dddc2bfd62416bd863ac957a532a8173f141e5cc42b5d",
   "eski.js": "974b531fb93d716d9fc61405c0733e71ab5f6abd7c70c67b6ce12d72d2d25c5e",
+  "garanti.js": "a34748a944b6e52f627fdc803b57bed045216b181db70964c68051fb046c803b",
   "ikon.js": "a40b2cf25924bb1e9a0d146cfbeeb09b4fc5cc3399b11e6261ac7e46a2807d9d",
-  "index.html": "adb607d4198828e848d085130f6dd127361f77b06cd3ad749149ab927754bb24",
+  "index.html": "c45393a8dc52d4cf5c7de0ea2e5a18e862dde9fbff69e97fdd4cf3c91378d525",
   "ortak.js": "5b3d184c75a6f1cd6244dd31943266448db38acf750e3af979f9e6f4f83a8f72",
   "stil.css": "60d91e50461e1d42cfb7c65c841c509554cfb6e05f4c3a746e989ee74c3cdf85",
-  "uyg.js": "d243a2940ffee289e172d3c54bdf172ddd6a373d4e27b788a22f4bd447ed0105",
-  "veri.js": "1f06dc2556e4bfeace2f1dfd02d6c0fc28efc4f522cba404d8d80108b8c714a2",
+  "uyg.js": "bc3bdae19ff8eaeb8247cc624fee91e62a45d706e3ab206883887a14f82b5c0d",
+  "veri.js": "251a550089c6ca74e56bf593885e5c61fd0a89043e001d048aef428d033e62e1",
   "zam.js": "a7b53842e7f73755554de71ed0510bf3e90c3d285952a46884d0b82b1a3ef35e"
  },
  "enAzKopru": 2,
- "surum": 54,
+ "surum": 55,
  "uygulama": "cuzdan"
 }
