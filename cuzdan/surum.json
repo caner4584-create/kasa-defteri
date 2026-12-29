@@ -14,18 +14,19 @@
   }
  },
  "dosyalar": {
+  "bekliyor.js": "b47727fcb58eef55cd5e8583799c6c9b671b92b1ddd03436ffb88640912c288f",
   "eski.css": "9dcc490da1d32601b53dddc2bfd62416bd863ac957a532a8173f141e5cc42b5d",
   "eski.js": "974b531fb93d716d9fc61405c0733e71ab5f6abd7c70c67b6ce12d72d2d25c5e",
   "garanti.js": "d8d9b7832a0afa8e493502e5c72f482f94f3ba287ba84eb6f9f1043fcdc8e414",
   "ikon.js": "a40b2cf25924bb1e9a0d146cfbeeb09b4fc5cc3399b11e6261ac7e46a2807d9d",
-  "index.html": "c45393a8dc52d4cf5c7de0ea2e5a18e862dde9fbff69e97fdd4cf3c91378d525",
+  "index.html": "c9d0c60709b9d78e52060b3d0922db7206eef642bd551648baec108e398f547f",
   "ortak.js": "5b3d184c75a6f1cd6244dd31943266448db38acf750e3af979f9e6f4f83a8f72",
-  "stil.css": "fd58bdce3d6bf9f3bd09bc68cd0f25a2d6da11e5704d5f6c587e7d619c98d207",
-  "uyg.js": "4ba0dbcaa8a1242b88d72837b538280d2a679bf86b5727bfc4f6e690e5ab9a6a",
-  "veri.js": "01a77c6213d3c22e0fd4dbc841a3f2dceb2626219862363296e7f1b6f7574e88",
+  "stil.css": "9fecf59888de6d7652a38dd7aed99d2b08798171ffc1cfe197b1f47d92bdaac3",
+  "uyg.js": "f6aea97d903fee5de30c51bc25f8ed6beac4aa5a59a145a001223f21d7344243",
+  "veri.js": "c60eefb705e5ddc5478d96ae78c7e3acd3503fc42f887db9b3471b42367501ee",
   "zam.js": "a7b53842e7f73755554de71ed0510bf3e90c3d285952a46884d0b82b1a3ef35e"
  },
  "enAzKopru": 2,
- "surum": 57,
+ "surum": 58,
  "uygulama": "cuzdan"
 }
