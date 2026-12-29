@@ -1,0 +1,18 @@
+/* Geniş ekranlı oyunlar: Uzay Kâşifi, Kart Yarışı, Masa Hokeyi, Derin Deniz, Ritim Ustası */
+.macera #ekran{padding-left:8px;padding-right:8px}.macera .shalt:empty{display:none}.macera .sahne{margin-bottom:8px}.macera .sahne canvas{border-radius:14px}
+.macera .ust{padding-top:2px;min-height:52px}.macera .ust .yu:first-child{margin-left:0}.macera .ust .yu:last-child{margin-right:0}.macera #shs{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (max-height:480px){.macera .ust{min-height:40px;padding-top:0}.macera .ust .yu{height:40px}.macera .sahne{margin-bottom:4px}}
+/* gezegen sayfası */
+.uzg{display:flex;align-items:center;margin:2px 0 6px}.uzg canvas{width:116px;height:116px;flex:none;margin-right:12px}.uzg h2{font-size:1.4rem;font-weight:800;line-height:1.15}.uzg div{min-width:0}.uzg small{display:block;font-size:.92rem}
+.oku1{font-size:1.1rem;line-height:1.45}
+/* renk seçimi */
+.rnk{display:flex;flex-wrap:wrap;margin:0 -4px}.rnk button{width:calc(25% - 8px);margin:4px;min-height:60px;border:2px solid var(--iz);border-radius:16px;background:var(--kart);display:flex;align-items:center;justify-content:center}.rnk .sec{border-color:var(--murek);background:#FFE9A8}.rnk svg{width:30px;height:44px;fill:none}
+.pst{width:100%;height:92px;display:block;fill:none;margin-bottom:4px}
+/* deniz albümü */
+.alb{display:flex;flex-wrap:wrap;margin:4px -4px 12px}.alb button{width:calc(33.333% - 8px);margin:4px;border:2px solid var(--murek);border-radius:14px;background:var(--kart);overflow:hidden;text-align:center;padding-bottom:6px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.alb button:disabled{border:2px dashed var(--iz);opacity:1}.alb canvas{display:block;width:100%;height:68px;background:#CDE9F7}.alb b{display:block;font-size:.86rem;font-weight:700;line-height:1.2;padding:4px 3px 0;overflow-wrap:anywhere}.alb .yok{height:68px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:var(--iz)}
+@media (min-width:600px){.alb button{width:calc(16.666% - 8px)}.rnk button{width:calc(12.5% - 8px)}}
+.cnp{display:block;width:100%;height:150px;border:2px solid var(--murek);border-radius:16px;background:#BFE3F7}
+@media (orientation:landscape) and (max-height:480px){.cnp{height:100px}.uzg canvas{width:84px;height:84px}}
+/* ritim */
+.rtl .sat b{overflow-wrap:anywhere}.rtg{display:flex;align-items:center;justify-content:center;margin:10px 0}.rtg button{width:64px;min-height:52px}.rtg b{min-width:7em;text-align:center;font-size:1.15rem}
+.rtv{width:100%;min-height:130px;border:3px solid var(--murek);border-radius:22px;background:#FFE9A8;color:#1D2540;font-size:1.4rem;font-weight:800;text-align:center;touch-action:none;margin:8px 0}.rtv.vur{background:#FFC83D}

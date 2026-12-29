@@ -1,0 +1,16 @@
+"use strict";
+/* Okuma Defterim: süresini kendi isteğiyle tutan çocuğun okuma hızı. Kayıt K.bilgi.ders.okuh [{i: metin, g: gün, s: saniye, h: dakikada kelime}], en çok 60.
+   Yalnız sayı yazılır: iyi ya da kötü, hızlı ya da yavaş denmez, hedef ve karşılaştırma yoktur. Büyüklerin özetine girmez. */
+const okKelime = m => m.m.split(/\s+/).filter(Boolean).length;
+const okList = () => { const b = drB(); if (!Array.isArray(b.okuh)) b.okuh = []; return b.okuh; };
+GTEMIZ.push(() => { if (duzNesne(K.bilgi.ders) && K.bilgi.ders.okuh != null) K.bilgi.ders.okuh = okList().filter(x => duzNesne(x) && metinBul(x.i) && gunCoz(x.g) && drSay(x.s) && drSay(x.h)).slice(-60); });
+/** Dakikada kelime; süre bir okumaya uymuyorsa (dokunup geçmek, telefonu bırakmak) 0 döner. */
+const okHiz = (kelime, sn) => { const h = Math.round(kelime * 60 / sn); return sn >= 10 && h >= 15 && h <= 300 ? h : 0; };
+function okYaz(id, sn) { const h = okHiz(okKelime(metinBul(id)), sn); if (h) { const l = okList(); l.push({ i: id, g: bugun(), s: sn, h }); if (l.length > 60) l.splice(0, l.length - 60); kaydet(); } return h; }
+/** Okuma sonunda, yalnız süre tutulduysa */
+function okSonKart(p) { const m = metinBul(p.metin); if (!p.z || !m) return ""; const n = okKelime(m), h = okHiz(n, p.z); return `<div class="kart okd"><h2>Senin okuman</h2><p>${n} kelimelik bir metin okudun.</p>${h ? `<p>Bir dakikada yaklaşık <b>${h} kelime</b> okudun. Defterine yazdım.</p><p class="not">Her metnin hızı başkadır. Önemli olan, okuduğunu anlamak.</p><button class="iki genis" data-a="sayfa" data-v="okudefter">Okuma Defterim</button>` : '<p class="not">Süre bu metne pek uymadı, deftere yazmadım.</p>'}</div>`; }
+SAYFA.okudefter = { ciz: () => { const l = okList(), ids = l.map(x => x.i).reverse().filter((x, i, a) => a.indexOf(x) === i && metinBul(x)); return ust("Okuma Defterim") + (ids.length ? `<p class="not">Süresini tuttuğun okumalar. Burada puan ya da yarış yok, yalnız senin için.</p>` + ids.map(id => { const m = metinBul(id); return `<div class="kart okd"><h2>${m.e} ${kac(m.ad)}</h2>${l.filter(x => x.i === id).map(x => `<div class="oks"><span>${kac(gunAdi(x.g))}</span><b>dakikada ${x.h} kelime</b></div>`).join("")}<button class="iki genis" data-a="drmetin" data-v="${id}">Bir daha oku</button></div>`; }).join("") + '<button class="bag tek" data-a="oktemiz">Defteri temizle</button>' : bos("", "Defterin daha boş", "Bir metin aç, “Okuma süremi tut”a dokun, bitince “Okudum”a bas.") + '<button class="ana genis" data-a="drmetin">Bana bir metin seç</button>'); } };
+EYLEM.oktemiz = () => sor("Okuma defterin temizlensin mi?", "Temizle", () => { const e = okList().slice(); drB().okuh = []; S.seritKal = true; kaydet(); ciz(); serit("Defter temizlendi", "Geri al", () => { drB().okuh = e.concat(okList()).slice(-60); kaydet(); ciz(); }); });
+/** Ekran kapanınca ya da başka uygulamaya geçince süre bırakılır: yanlış sayı yazılmasın. */
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.okSure) { S.okSure = 0; const u = ustSayfa(); if (u && u.ad === "okumetin") { S.seritKal = true; ciz(); serit("Süreyi bıraktım, istersen yeniden başlat"); } } });
+Object.assign(HFOY, { "problem/iki": "probadim", "problem/hangi": "probadim", "problem/fark": "probadim", "problem/kat": "probadim", "problem/ters": "probadim", geometri: "geotahta" });
