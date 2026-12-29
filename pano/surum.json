@@ -1,12 +1,12 @@
 {
  "apk": {
   "tek": {
-   "ad": "2.4",
-   "dosya": "pano-6.apk",
-   "kod": 6,
-   "sha256": "c23146c8efbc5855618365e85a46d36b7d7789189061f7bf28cd697f156ec5e6"
+   "ad": "2.5",
+   "dosya": "pano-7.apk",
+   "kod": 7,
+   "sha256": "ba80fad0f7ce3ad4f0209edf158fa36bcbdf1550601f7d709039f53e24a7bfc1"
   }
  },
- "surum": 6,
+ "surum": 7,
  "uygulama": "pano"
 }
