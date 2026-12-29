@@ -1,31 +1,31 @@
 {
  "apk": {
   "otomatik": {
-   "ad": "2.6",
-   "dosya": "tatlicuzdan-114.apk",
-   "kod": 114,
-   "sha256": "5f7c6d162e2aea0214b9c27260456ce72cc3fa7d13158c8f9d2ee8b9a0e55f2f"
+   "ad": "2.7",
+   "dosya": "tatlicuzdan-116.apk",
+   "kod": 116,
+   "sha256": "22101d6fa020ce5ce30ff476cc129e5631eaa31dccfc3c296b8f9bd2677ac251"
   },
   "paylasim": {
-   "ad": "2.6",
-   "dosya": "tatlicuzdan-113.apk",
-   "kod": 113,
-   "sha256": "6cfb89f4b56d0b294726174ec2d0086fe159fcc4c442daa412cd25619aea6e93"
+   "ad": "2.7",
+   "dosya": "tatlicuzdan-115.apk",
+   "kod": 115,
+   "sha256": "fe81a8d4801aa9dd0a8d99635afdb6da23098d9d8b0394097ab6d5cd1f3ebe85"
   }
  },
  "dosyalar": {
   "eski.css": "9dcc490da1d32601b53dddc2bfd62416bd863ac957a532a8173f141e5cc42b5d",
   "eski.js": "974b531fb93d716d9fc61405c0733e71ab5f6abd7c70c67b6ce12d72d2d25c5e",
-  "garanti.js": "a34748a944b6e52f627fdc803b57bed045216b181db70964c68051fb046c803b",
+  "garanti.js": "2e9b47d12d4104e6c421307e63d1b7e7d34b7a2c3d66410300387bb429ea51d2",
   "ikon.js": "a40b2cf25924bb1e9a0d146cfbeeb09b4fc5cc3399b11e6261ac7e46a2807d9d",
   "index.html": "c45393a8dc52d4cf5c7de0ea2e5a18e862dde9fbff69e97fdd4cf3c91378d525",
   "ortak.js": "5b3d184c75a6f1cd6244dd31943266448db38acf750e3af979f9e6f4f83a8f72",
   "stil.css": "60d91e50461e1d42cfb7c65c841c509554cfb6e05f4c3a746e989ee74c3cdf85",
-  "uyg.js": "bc3bdae19ff8eaeb8247cc624fee91e62a45d706e3ab206883887a14f82b5c0d",
-  "veri.js": "251a550089c6ca74e56bf593885e5c61fd0a89043e001d048aef428d033e62e1",
+  "uyg.js": "9953b017968fd3031017e5bfc673fe6f0197e58e7d6a8e6d499ad8a6d3f2fe3d",
+  "veri.js": "dbb1774189312a086042f25ffa23bd898dbaaec285a5fc59b41cb47ce5ba0844",
   "zam.js": "a7b53842e7f73755554de71ed0510bf3e90c3d285952a46884d0b82b1a3ef35e"
  },
  "enAzKopru": 2,
- "surum": 55,
+ "surum": 56,
  "uygulama": "cuzdan"
 }
