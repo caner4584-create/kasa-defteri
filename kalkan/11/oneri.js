@@ -1,0 +1,50 @@
+"use strict";
+/* Haftalık öneriler ve "Seni kim izliyor?". Yalnız eldeki kayda ve sayaçlara bakar; ayrı kopya tutmaz, süzgece dokunmaz.
+   Kayıt "yalnız bellekte" seçiliyse telefon kapanınca o da gider, öneriler de onunla biter: süre her zaman ekranda yazar. */
+Object.assign(IK, { oneri: "M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2zM9 21h6v-2H9z", goz: "M12 5C6.500 5 2.700 9 1 12c1.700 3 5.500 7 11 7s9.300-4 11-7c-1.700-3-5.500-7-11-7zm0 11.500a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9zm0-2.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" });
+const GECE = ["00:00", "06:00"], ONERI_SUS = 30 * 864e5;
+/** Bu uygulama gece zaten duruyor mu: kesik, kalkanın dışında ya da gece yarısından altıya kadar süren açık bir programda. */
+const geceDuruyor = u => K.k.kes.includes(u) || K.k.haric.includes(u) || K.k.program.some(p => { if (!p.acik || p.gun.length < 7 || !p.hepsi && !p.uyg.includes(u)) return false; const g = new Date(); g.setHours(0, 0, 0, 0); return [5, 90, 180, 270, 355].every(d => progSimdi(p, g.getTime() + d * 6e4)); });
+/** Son 7 günün gece (00–06) istekleri, uygulama uygulama: [{u, n, gun}] çoktan aza. Durdurulmuş program ve kesinti satırları sayılmaz. */
+function geceUyg(l, simdi) { const g = {}; for (const x of l) { const d = new Date(x[0]); if (x[0] < simdi - 7 * 864e5 || x[0] > simdi || d.getHours() >= 6 || !x[3] || x[3] === "android" || x[2] && (x[4] === "p" || x[4] === "k")) continue; const y = g[x[3]] = g[x[3]] || { u: x[3], n: 0, g: {} }; y.n++; y.g[gunAd(x[0])] = 1; } return Object.keys(g).map(k => ({ u: k, n: g[k].n, gun: Object.keys(g[k].g).length })).sort((a, b) => b.n - a.n); }
+/** İstekleri çoğunlukla reklam olan uygulamalar: en az 30 istek, onda yedisi engelli. */
+function reklamci(l) { const g = {}; for (const x of l) { if (!x[3] || x[3] === "android" || x[2] && (x[4] === "p" || x[4] === "k")) continue; const y = g[x[3]] = g[x[3]] || { u: x[3], n: 0, e: 0 }; y.n++; if (x[2]) y.e++; } return Object.keys(g).map(k => g[k]).filter(x => x.n >= 30 && x.e / x.n >= .7).sort((a, b) => b.e - a.e); }
+/** Kalkanın ilk gününden bu yana, son 7 günde hiç istek görmediği tam günler. */
+function bosGun(s, simdi) { const l = gunDizi(s.g, 8, simdi).slice(0, 7), ilk = Object.keys(s.g).sort()[0]; return ilk ? l.filter(x => !x.i && gunAd(x.t) > ilk).length : 0; }
+const susMu = k => { const z = (K.oneriSus || {})[k]; return z && Date.now() - z < ONERI_SUS && z <= Date.now(); };
+/** [{k: anahtar, u?: paket, b, m, d: düğme yazısı, a: eylem}] */
+function oneriler(l, s, simdi) {
+  const y = [], d = durum(), ek = (k, u, b, m, a, dg) => { if (!susMu(k)) y.push({ k, u, b, m, a, d: dg }); };
+  if (d.hepAcik < 2 && bosGun(s, simdi)) ek("bosgun", "", "Kalkan son 7 günde " + bosGun(s, simdi) + " gün hiç istek görmedi", "O günlerde kalkan ya da telefon kapalıydı. “Her zaman açık VPN” seçilirse telefon kalkanı kendisi açar.", "vpnayar", "Ayarı aç");
+  if (K.k.sahte === false && turVar(d, "sahte")) ek("sahte", "", "Sahte siteler listesi kapalı", "Banka ve kargo taklidi siteler bu listeyle engellenir.", "onsahte", "Aç");
+  if (!K.k.kotu) ek("kotu", "", "Zararlı siteler listesi kapalı", "Virüs ve dolandırıcılık yayan bilinen adresler engellenmiyor.", "onkotu", "Aç");
+  geceUyg(l, simdi).filter(x => x.n >= 5 && !geceDuruyor(x.u)).slice(0, 3).forEach(x => ek("gece:" + x.u, x.u, uygAd(x.u) + " gece bağlanıyor", "00–06 arasında " + (x.gun > 1 ? x.gun + " gecede " : "") + x.n + " istek. Durdurursan o saatlerde bildirimi de gelmez; mesajlaşma ve alarm uygulamasında yapma.", "ongece", "Gece durdur"));
+  reklamci(l).filter(x => !K.k.kes.includes(x.u) && !K.k.haric.includes(x.u)).slice(0, 2).forEach(x => ek("reklam:" + x.u, x.u, uygAd(x.u) + " en çok reklam için bağlanıyor", "Kayıttaki " + x.n + " isteğinin " + x.e + " tanesi engellendi. İnternetsiz de çalışan bir oyunsa internetini tümden kesebilirsin.", "onkes", "İnternetini kes"));
+  K.k.haric.slice(0, 2).forEach(u => ek("haric:" + u, u, uygAd(u) + " kalkanın dışında", "Reklamları görünür. Sorunu geçtiyse yeniden süzebilirsin.", "onsuz", "Yeniden süz")); return y;
+}
+const kayitSure = l => l.length ? `Bakılan kayıt: ${tarihYaz(l[l.length - 1][0], true)} ${saatYaz(l[l.length - 1][0])} – şimdi, ${sayi(l.length, 0)} istek.` : "";
+const oneriS = { ciz: () => {
+  const l = cozJ(yerel("son"), []), s = sayac(), y = oneriler(l, s, Date.now()), n = Object.keys(K.oneriSus || {}).filter(susMu).length, kp = K.k.gunluk === false, gece = l.some(x => new Date(x[0]).getHours() < 6);
+  return `${ust("Öneriler", yuv("yenile", "yenile", "Yenile"))}${y.length ? y.map(x => `<div class="kart onr"><div class="onb">${x.u ? simge(x.u) : `<span class="bs0">${ik("oneri")}</span>`}<b>${kac(x.b)}</b></div><p>${kac(x.m)}</p><div class="cift"><button class="iki" data-a="onsus" data-v="${kac(x.k)}">Gösterme</button><button class="ana" data-a="${x.a}" data-v="${kac(x.u)}">${x.d}</button></div></div>`).join("") : bos("tamam", "Şimdilik öneri yok", kp ? "Son istekler kapalı olduğu için uygulamalara bakılamıyor." : l.length ? "Kayıtta dikkat çeken bir şey görünmüyor." : "Kalkan bir süre açık kalınca burada öneri çıkar.")}
+  <p class="not">${kp ? "Ayarlar'da “Son istekleri göster” kapalı; gece bağlananlar bu yüzden bilinmiyor." : kayitSure(l) + (l.length ? (gece ? "" : " Gece 00–06 arası bu kayıtta yok.") + (K.k.sakla ? "" : " Kayıt yalnız bellekte durur; daha uzun bakmak için Ayarlar'da saklama süresi seç.") : "")}</p>${n ? `<button class="bag tek" data-a="ongor">${n} gizlenen öneriyi göster</button>` : ""}<div class="grp">${satir("sayfa", "goz", "Seni kim izliyor?", "Engellenen adresler hangi şirketin", 'data-v="kim"')}</div>`; } };
+
+/** Haftalık özet sayfasındaki iki satır. */
+const oneriSat = () => { const n = oneriler(cozJ(yerel("son"), []), sayac(), Date.now()).length; return satir("sayfa", "oneri", "Öneriler", n ? n + " öneri var" : "Şimdilik öneri yok", 'data-v="oneri"') + satir("sayfa", "goz", "Seni kim izliyor?", "Engellenen adresler hangi şirketin", 'data-v="kim"'); };
+
+// ---- seni kim izliyor ------------------------------------------------------------------------------------------------------------------------
+/** Şirket adı: açıklamanın uzun kısmı ikinci satıra. */
+const kimBol = m => { const i = m.search(/[;:]/); return i < 0 ? [m, ""] : [m.slice(0, i), m.slice(i + 1).trim()]; };
+/** Sayaçtaki engellenen adresler sahibine göre: {l: [{ad, n, a: [adres]}], bil, top}. */
+function kimHesap(a) { const g = {}; let top = 0, bil = 0; for (const k in a) { const n = Number(a[k]) || 0, s = sahipYaz(k); top += n; if (!s) continue; bil += n; const y = g[s] = g[s] || { ad: s, n: 0, a: [] }; y.n += n; y.a.push([k, n]); } return { l: Object.keys(g).map(k => g[k]).sort((x, y) => y.n - x.n), bil, top }; }
+const kimS = { ciz: () => {
+  const s = sayac(), h = kimHesap(s.a), en = h.l.length ? h.l[0].n : 1, bas = ust("Seni kim izliyor?", h.l.length ? yuv("kimpay", "paylas", "Paylaş") : ""); if (!h.top) return bas + bos("goz", "Henüz bir şey yok", "Kalkan reklam ve takip isteği durdurdukça burada şirket adıyla toplanır.");
+  return `${bas}<p class="not">Uygulamaların bağlanmak istediği, kalkanın durdurduğu adreslerin sahipleri.</p>${h.l.length ? `<div class="grp kim">${h.l.map((x, i) => { const [ad, ac] = kimBol(x.ad), acik = S.kim === i; return `<button class="krt" data-a="kimac" data-v="${i}" aria-expanded="${acik}"><span><b>${kac(ad)}</b>${ac ? `<small>${kac(ac)}</small>` : ""}<i class="cub" style="width:${Math.max(2, x.n / en * 100).toFixed(0)}%"></i></span><em class="n">${kisaSayi(x.n)}</em></button>${acik ? `<div class="kima">${x.a.sort((p, q) => q[1] - p[1]).slice(0, 8).map(q => `<button data-a="istekad" data-n="l" data-v="${kac(q[0])}"><span>${kac(q[0])}</span><em>${kisaSayi(q[1])}</em></button>`).join("")}</div>` : ""}`; }).join("")}</div>` : ""}
+  <p class="not">${h.top > h.bil ? `${kisaSayi(h.top - h.bil)} isteğin sahibini bilmiyoruz; tahmin yazmıyoruz. ` : ""}Sayılar${s.bas ? " " + tarihYaz(s.bas, true) + " gününden" : " sayaçların başından"} beridir ve en çok görülen adresleri kapsar. İsteğin durdurulması, o şirkette daha önce veri olmadığı anlamına gelmez.</p>`; }, kapandi: () => { S.kim = null; } };
+
+const ONERI_EYLEM = {
+  ongece: d => pinle(() => { if (K.k.program.length >= 20) { serit("En çok 20 program olur"); return; } const o = kSakla(["program"]), v = K.k.program.find(p => p.ad === "Gece dursun" && p.bas === GECE[0] && p.son === GECE[1] && p.gun.length === 7 && !p.hepsi && p.acik); if (v) v.uyg = v.uyg.concat(d.v); else K.k.program.push({ ad: "Gece dursun", acik: true, bas: GECE[0], son: GECE[1], gun: [1, 2, 3, 4, 5, 6, 0], grup: [], uyg: [d.v], hepsi: false }); uygula(true); ciz(); geriSerit(uygAd(d.v) + " her gece 00–06 arasında duracak", o, true); }),
+  onkes: d => pinle(() => { const o = kSakla(["kes", "haric"]); if (!K.k.kes.includes(d.v)) K.k.kes.push(d.v); uygula(true); ciz(); geriSerit(uygAd(d.v) + " internete çıkamaz", o, true); }), onsuz: d => pinle(() => { const o = kSakla(["haric", "kes"]); haricDegis(d.v, false); ciz(); geriSerit(uygAd(d.v) + " yeniden süzülüyor", o, true); }),
+  onsahte: () => pinle(() => { const o = kSakla(["sahte"]); K.k.sahte = true; uygula(false, true); ciz(); geriSerit("Sahte siteler listesi açıldı", o, false, true); }), onkotu: () => pinle(() => { const o = kSakla(["kotu"]); K.k.kotu = true; uygula(false, true); ciz(); geriSerit("Zararlı siteler listesi açıldı", o, false, true); }),
+  onsus: d => { const e = Object.assign({}, K.oneriSus); K.oneriSus = Object.assign({}, e, { [d.v]: Date.now() }); for (const k in K.oneriSus) if (!susMu(k)) delete K.oneriSus[k]; kaydet(); ciz(); serit("30 gün gösterilmeyecek", "Geri al", () => { K.oneriSus = e; kaydet(); ciz(); }); }, ongor: () => { K.oneriSus = {}; kaydet(); ciz(); },
+  kimac: d => { S.kim = S.kim === Number(d.v) ? null : Number(d.v); ciz(); }, kimpay: () => { const h = kimHesap(sayac().a); yerel("paylas", "Telefonumda Tatlı Kalkan'ın durdurduğu takip ve reklam istekleri:\n" + h.l.slice(0, 8).map(x => "- " + kimBol(x.ad)[0] + ": " + kisaSayi(x.n)).join("\n")); }
+};
